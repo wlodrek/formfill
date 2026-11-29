@@ -1,0 +1,26 @@
+#!/usr/bin/env xdg-open
+# FormFill launcher (Freedesktop Desktop Entry 1.5).
+# Double-click it in the project folder (GNOME Files: right click > "Allow Launching"), or run
+# ./FormFill.sh --install once to add FormFill to the applications menu with absolute paths.
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=FormFill
+GenericName=PDF form filler
+GenericName[be]=Запаўненне PDF-бланкаў
+GenericName[de]=PDF-Formulare ausfüllen
+GenericName[pl]=Wypełnianie formularzy PDF
+GenericName[ru]=Заполнение PDF-бланков
+GenericName[uk]=Заповнення PDF-бланків
+Comment=Fill in any PDF form from your data, or extract data from a filled one. Works offline.
+Comment[be]=Запаўняе любы PDF-бланк вашымі данымі або дастае даныя з запоўненага. Працуе без інтэрнэту.
+Comment[de]=Füllt jedes PDF-Formular mit Ihren Daten aus oder liest Daten aus einem ausgefüllten. Funktioniert offline.
+Comment[pl]=Wypełnia dowolny formularz PDF Twoimi danymi lub pobiera dane z wypełnionego. Działa offline.
+Comment[ru]=Заполняет любой PDF-бланк вашими данными или извлекает данные из заполненного. Работает без интернета.
+Comment[uk]=Заповнює будь-який PDF-бланк вашими даними або отримує дані із заповненого. Працює без інтернету.
+Icon=formfill
+Exec=bash -c "exec \\"\\$(dirname \\"\\$1\\")/FormFill.sh\\"" FormFill %k
+Terminal=true
+StartupNotify=false
+Categories=Office;Utility;
+Keywords=PDF;form;fill;wniosek;formularz;бланк;Formular;

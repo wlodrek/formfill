@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>FormFill</title>
+  <!-- FormFill: a form sheet with comb cells, the first row filled in, and a check mark -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0F3786"/>
+  <path d="M70 40 H160 L196 76 V208 a10 10 0 0 1 -10 10 H70 a10 10 0 0 1 -10 -10 V50 a10 10 0 0 1 10 -10 Z" fill="#FFFFFF"/>
+  <path d="M160 40 V66 a10 10 0 0 0 10 10 H196 Z" fill="#C9D6F0"/>
+  <g fill="none" stroke="#9AAACB" stroke-width="3">
+    <rect x="78" y="92" width="100" height="20" rx="2"/>
+    <path d="M98 92 V112 M118 92 V112 M138 92 V112 M158 92 V112"/>
+    <rect x="78" y="126" width="100" height="20" rx="2"/>
+    <path d="M98 126 V146 M118 126 V146 M138 126 V146 M158 126 V146"/>
+    <path d="M78 176 H150"/>
+  </g>
+  <g fill="#0F3786" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="15" text-anchor="middle">
+    <text x="88" y="108">F</text><text x="108" y="108">O</text><text x="128" y="108">R</text>
+    <text x="148" y="108">M</text>
+  </g>
+  <circle cx="186" cy="186" r="38" fill="#1F8A4C" stroke="#0F3786" stroke-width="6"/>
+  <path d="M168 187 L181 200 L205 174" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,1071 @@
+{
+  "$schema": "../../formfill/manifest/schema/template_manifest.v1.json",
+  "manifest_version": "1.0",
+  "template": {
+    "id": "pl.wojewoda.zaproszenie",
+    "title": "Wniosek o wpisanie zaproszenia do ewidencji zaproszeń (Dz.U. 2014 poz. 637, zał. 2)",
+    "locale": "pl-PL",
+    "kind": "static_vector",
+    "source": {
+      "file": "template.pdf",
+      "sha256": "20e8931b9ccb020810d67e60dd842704b3f87f35bb4ad1120a6cbfe4f3c84b25",
+      "pages": 8
+    },
+    "coords": {
+      "units": "pt",
+      "origin": "bottom-left",
+      "box": "MediaBox"
+    }
+  },
+  "styles": {
+    "comb": {
+      "font": "../../fonts/DejaVuSans-Bold.ttf",
+      "size": 8.5,
+      "ink": "#0F3786",
+      "transform": [
+        "upper",
+        "collapse_spaces"
+      ],
+      "valign": "center"
+    },
+    "free": {
+      "extends": "comb",
+      "size": 10.0,
+      "valign": "bottom",
+      "fit": {
+        "mode": "shrink",
+        "min_size": 6.5
+      }
+    },
+    "free_compact": {
+      "extends": "free",
+      "size": 9.0
+    },
+    "mark": {
+      "extends": "comb",
+      "size": 11.0,
+      "glyph": "X"
+    }
+  },
+  "defaults": {
+    "comb": "comb",
+    "composite": "comb",
+    "text": "free",
+    "multiline": "free",
+    "checkbox": "mark",
+    "radio": "mark"
+  },
+  "grids": {
+    "p1.surname": {
+      "page": 1,
+      "edges_x": [
+        206.39,
+        223.74,
+        240.2,
+        256.72,
+        273.18,
+        289.64,
+        306.16,
+        322.64,
+        339.1,
+        355.56,
+        372.02,
+        388.65,
+        405.22,
+        421.85,
+        439.82,
+        455.05,
+        471.63,
+        488.25,
+        504.83,
+        521.47,
+        538.05
+      ],
+      "cell_h": 10.77
+    },
+    "p1.main": {
+      "page": 1,
+      "edges_x": [
+        207.28,
+        223.74,
+        240.2,
+        256.72,
+        273.18,
+        289.64,
+        306.16,
+        322.64,
+        339.1,
+        355.56,
+        372.02,
+        388.65,
+        405.22,
+        421.85,
+        439.82,
+        455.05,
+        471.63,
+        488.25,
+        504.83,
+        521.47,
+        538.05
+      ],
+      "cell_h": 10.99
+    },
+    "p2.main": {
+      "page": 2,
+      "edges_x": [
+        205.61,
+        222.18,
+        238.81,
+        255.38,
+        272.01,
+        288.58,
+        305.21,
+        322.03,
+        338.6,
+        355.23,
+        372.02,
+        388.65,
+        405.22,
+        421.85,
+        439.82,
+        455.05,
+        471.63,
+        488.25,
+        504.83,
+        521.47,
+        538.05
+      ],
+      "cell_h": 10.77
+    },
+    "p3.main": {
+      "page": 3,
+      "edges_x": [
+        206.09,
+        222.55,
+        239.01,
+        255.53,
+        271.99,
+        288.45,
+        304.97,
+        321.45,
+        338.91,
+        354.42,
+        370.88,
+        387.35,
+        403.81,
+        420.27,
+        436.73,
+        453.25,
+        469.71,
+        486.17,
+        502.68,
+        519.16,
+        535.68
+      ],
+      "cell_h": 10.77
+    },
+    "p3.address": {
+      "page": 3,
+      "x0": 204.19,
+      "pitch": 16.608,
+      "count": 20,
+      "cell_h": 10.77
+    }
+  },
+  "fields": {
+    "p1.data_zlozenia": {
+      "type": "composite",
+      "bind": "application.date",
+      "label": "Data złożenia wniosku (rok / miesiąc / dzień)",
+      "hint": "ISO date YYYY-MM-DD; also printed next to the signature on page 6",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "parts": {
+        "rok": {
+          "page": 1,
+          "x0": 360.31,
+          "pitch": 17.645,
+          "count": 4,
+          "y": 654.23,
+          "cell_h": 10.66
+        },
+        "mies": {
+          "page": 1,
+          "x0": 448.58,
+          "pitch": 17.66,
+          "count": 2,
+          "y": 654.23,
+          "cell_h": 10.66
+        },
+        "dzien": {
+          "page": 1,
+          "edges_x": [
+            501.7,
+            519.35,
+            537.32
+          ],
+          "y": 654.23,
+          "cell_h": 10.66
+        }
+      }
+    },
+    "p1.organ": {
+      "type": "text",
+      "bind": "authority.name",
+      "required": true,
+      "label": "Do / nazwa organu, do którego jest składany wniosek",
+      "page": 1,
+      "rect": [
+        92.0,
+        385.6,
+        441.9,
+        13.0
+      ]
+    },
+    "p1.typ_zapraszajacego": {
+      "type": "radio",
+      "bind": "inviter.kind",
+      "required": true,
+      "label": "Osoba fizyczna / Osoba prawna lub jednostka organizacyjna",
+      "options": {
+        "osoba_fizyczna": {
+          "page": 1,
+          "rect": [
+            55.93,
+            291.32,
+            22.38,
+            19.81
+          ]
+        },
+        "osoba_prawna": {
+          "page": 1,
+          "rect": [
+            207.51,
+            291.32,
+            22.48,
+            19.81
+          ]
+        }
+      }
+    },
+    "p1.nazwisko": {
+      "type": "comb",
+      "bind": "inviter.surname",
+      "required": true,
+      "label": "1. Nazwisko lub firma albo nazwa",
+      "grid": "p1.surname",
+      "y": 271.24,
+      "continuation": [
+        {
+          "grid": "p1.main",
+          "y": 251.15,
+          "cell_h": 10.77
+        }
+      ]
+    },
+    "p1.imiona": {
+      "type": "comb",
+      "bind": "inviter.given_names",
+      "required": true,
+      "label": "2. Imię (imiona)",
+      "grid": "p1.main",
+      "y": 233.63,
+      "continuation": [
+        {
+          "grid": "p1.main",
+          "y": 210.47,
+          "cell_h": 10.82
+        }
+      ]
+    },
+    "p1.data_urodzenia": {
+      "type": "composite",
+      "bind": "inviter.birth_date",
+      "required": true,
+      "label": "3. Data urodzenia (rok / miesiąc / dzień)",
+      "hint": "ISO date YYYY-MM-DD",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "parts": {
+        "rok": {
+          "page": 1,
+          "x0": 207.28,
+          "pitch": 16.475,
+          "count": 4,
+          "y": 193.17,
+          "cell_h": 10.83
+        },
+        "mies": {
+          "page": 1,
+          "x0": 289.64,
+          "pitch": 16.5,
+          "count": 2,
+          "y": 193.17,
+          "cell_h": 10.83
+        },
+        "dzien": {
+          "page": 1,
+          "x0": 339.1,
+          "pitch": 16.46,
+          "count": 2,
+          "y": 193.17,
+          "cell_h": 10.83
+        }
+      }
+    },
+    "p1.miejsce_urodzenia": {
+      "type": "comb",
+      "bind": "inviter.birth_place",
+      "label": "4. Miejsce urodzenia",
+      "grid": "p1.main",
+      "y": 163.21,
+      "cell_h": 10.77,
+      "continuation": [
+        {
+          "grid": "p1.main",
+          "y": 140.61,
+          "cell_h": 10.77
+        }
+      ]
+    },
+    "p1.obywatelstwo": {
+      "type": "comb",
+      "bind": "inviter.citizenship",
+      "label": "5. Obywatelstwo",
+      "grid": "p1.main",
+      "y": 118.57,
+      "cell_h": 10.77
+    },
+    "p2.miejscowosc": {
+      "type": "comb",
+      "bind": "inviter.address.city",
+      "required": true,
+      "label": "I.1. Miejscowość",
+      "grid": "p2.main",
+      "y": 727.24,
+      "continuation": [
+        {
+          "grid": "p2.main",
+          "y": 709.94
+        }
+      ]
+    },
+    "p2.ulica": {
+      "type": "comb",
+      "bind": "inviter.address.street",
+      "label": "I.2. Ulica",
+      "grid": "p2.main",
+      "y": 692.64
+    },
+    "p2.numer_domu": {
+      "type": "comb",
+      "bind": "inviter.address.house_number",
+      "required": true,
+      "label": "I.3. Numer domu",
+      "grid": "p2.main",
+      "y": 675.34,
+      "count": 3
+    },
+    "p2.numer_mieszkania": {
+      "type": "comb",
+      "bind": "inviter.address.apartment_number",
+      "label": "I.4. Numer mieszkania",
+      "page": 2,
+      "x0": 322.03,
+      "pitch": 16.655,
+      "count": 4,
+      "y": 675.34,
+      "cell_h": 10.77
+    },
+    "p2.kod_pocztowy": {
+      "type": "composite",
+      "bind": "inviter.address.postal_code",
+      "required": true,
+      "label": "I.5. Kod pocztowy",
+      "hint": "the dash is pre-printed in the third cell",
+      "pattern": "^(?<a>\\d{2})-(?<b>\\d{3})$",
+      "parts": {
+        "a": {
+          "page": 2,
+          "edges_x": [
+            439.82,
+            455.05,
+            471.63
+          ],
+          "y": 675.34,
+          "cell_h": 10.77
+        },
+        "b": {
+          "page": 2,
+          "x0": 488.25,
+          "pitch": 16.6,
+          "count": 3,
+          "y": 675.34,
+          "cell_h": 10.77
+        }
+      }
+    },
+    "p2.telefon": {
+      "type": "comb",
+      "bind": "inviter.phone",
+      "label": "I.6. Numer telefonu",
+      "page": 2,
+      "x0": 206.39,
+      "pitch": 16.527,
+      "count": 20,
+      "y": 633.76,
+      "cell_h": 10.77
+    },
+    "p2.dokument_rodzaj": {
+      "type": "comb",
+      "bind": "inviter.id_document.type",
+      "label": "II. Rodzaj dokumentu",
+      "page": 2,
+      "x0": 207.39,
+      "pitch": 16.488,
+      "count": 20,
+      "y": 572.6,
+      "cell_h": 10.77
+    },
+    "p2.dokument_seria": {
+      "type": "comb",
+      "bind": "inviter.id_document.series",
+      "label": "II. Seria",
+      "page": 2,
+      "edges_x": [
+        108.39,
+        124.81,
+        141.27,
+        156.23
+      ],
+      "y": 543.41,
+      "cell_h": 10.77
+    },
+    "p2.dokument_numer": {
+      "type": "comb",
+      "bind": "inviter.id_document.number",
+      "label": "II. Numer",
+      "page": 2,
+      "x0": 207.39,
+      "pitch": 16.488,
+      "count": 20,
+      "y": 543.41,
+      "cell_h": 10.77
+    },
+    "p2.regon": {
+      "type": "comb",
+      "bind": "inviter.regon",
+      "label": "II. Numer REGON",
+      "hint": "only for a company or organisation: 9 or 14 digits",
+      "page": 2,
+      "x0": 207.39,
+      "pitch": 16.488,
+      "count": 20,
+      "y": 513.95,
+      "cell_h": 10.83
+    },
+    "p2.mozliwosci": {
+      "type": "multiline",
+      "bind": "inviter.financial_means",
+      "style": "free_compact",
+      "label": "III. Możliwości majątkowe i zarobkowe zapraszającego",
+      "page": 2,
+      "x0": 58.0,
+      "x1": 540.3,
+      "lines": [
+        467.7,
+        454.7
+      ],
+      "line_h": 11.0
+    },
+    "p2.osoby_na_utrzymaniu": {
+      "type": "text",
+      "bind": "inviter.dependents_count",
+      "label": "III. Liczba osób pozostających na utrzymaniu",
+      "page": 2,
+      "rect": [
+        232.0,
+        417.2,
+        304.5,
+        12.0
+      ]
+    },
+    "p2.lokal_zapraszajacego": {
+      "type": "checkbox",
+      "bind": "inviter.housing.own_dwelling",
+      "label": "IV. Lokal mieszkalny zapraszającego",
+      "page": 2,
+      "rect": [
+        75.74,
+        356.37,
+        12.72,
+        11.22
+      ]
+    },
+    "p2.tytul_prawny": {
+      "type": "text",
+      "bind": "inviter.housing.legal_title",
+      "style": "free_compact",
+      "label": "IV.1. Tytuł prawny do lokalu",
+      "page": 2,
+      "rect": [
+        200.0,
+        330.6,
+        335.7,
+        12.0
+      ]
+    },
+    "p2.powierzchnia": {
+      "type": "comb",
+      "bind": "inviter.housing.area_m2",
+      "align": "right",
+      "label": "IV.2. Powierzchnia użytkowa lokalu (m²)",
+      "page": 2,
+      "x0": 432.4,
+      "pitch": 16.74,
+      "count": 4,
+      "y": 307.86,
+      "cell_h": 10.94
+    },
+    "p2.zameldowani_na_stale": {
+      "type": "comb",
+      "bind": "inviter.housing.registered_permanent",
+      "align": "right",
+      "label": "IV.3. Liczba osób zameldowanych — na stałe",
+      "page": 2,
+      "x0": 312.88,
+      "pitch": 13.165,
+      "count": 2,
+      "y": 280.24,
+      "cell_h": 10.21
+    },
+    "p2.zameldowani_czasowo": {
+      "type": "comb",
+      "bind": "inviter.housing.registered_temporary",
+      "align": "right",
+      "label": "IV.3. Liczba osób zameldowanych — czasowo",
+      "page": 2,
+      "x0": 424.87,
+      "pitch": 13.195,
+      "count": 2,
+      "y": 280.24,
+      "cell_h": 10.21
+    },
+    "p2.inne_miejsce": {
+      "type": "checkbox",
+      "bind": "inviter.housing.other_place",
+      "label": "IV. Inne miejsce zakwaterowania (proszę określić)",
+      "page": 2,
+      "rect": [
+        75.74,
+        229.52,
+        12.72,
+        12.28
+      ]
+    },
+    "p2.inne_miejsce_opis": {
+      "type": "multiline",
+      "bind": "inviter.housing.other_place_description",
+      "style": "free_compact",
+      "label": "IV. Inne miejsce zakwaterowania — opis",
+      "page": 2,
+      "x0": 58.0,
+      "x1": 540.3,
+      "lines": [
+        216.9,
+        203.1
+      ],
+      "line_h": 11.0
+    },
+    "p2.zaproszeni_w_roku": {
+      "type": "text",
+      "bind": "inviter.invitations_last_year",
+      "style": "free_compact",
+      "label": "V. Liczba cudzoziemców zaproszonych w ciągu roku",
+      "page": 2,
+      "rect": [
+        58.0,
+        152.8,
+        475.7,
+        12.0
+      ]
+    },
+    "p3.nazwisko": {
+      "type": "comb",
+      "bind": "guest.surname",
+      "required": true,
+      "label": "B.1. Nazwisko",
+      "grid": "p3.main",
+      "y": 731.9,
+      "continuation": [
+        {
+          "grid": "p3.main",
+          "y": 713.66
+        }
+      ]
+    },
+    "p3.nazwiska_poprzednie": {
+      "type": "comb",
+      "bind": "guest.previous_surnames",
+      "label": "B.2. Nazwiska poprzednie",
+      "grid": "p3.main",
+      "y": 696.36
+    },
+    "p3.imiona": {
+      "type": "comb",
+      "bind": "guest.given_names",
+      "required": true,
+      "label": "B.3. Imię (imiona)",
+      "grid": "p3.main",
+      "y": 670.58,
+      "cell_h": 10.83
+    },
+    "p3.imie_ojca": {
+      "type": "comb",
+      "bind": "guest.father_name",
+      "label": "B.4. Imię ojca",
+      "grid": "p3.main",
+      "y": 647.63
+    },
+    "p3.plec": {
+      "type": "comb",
+      "bind": "guest.sex",
+      "required": true,
+      "enum": [
+        "K",
+        "M"
+      ],
+      "label": "B.5. Płeć",
+      "hint": "K = kobieta, M = mężczyzna",
+      "page": 3,
+      "x0": 206.09,
+      "pitch": 16.46,
+      "count": 1,
+      "y": 630.1,
+      "cell_h": 10.99
+    },
+    "p3.data_urodzenia": {
+      "type": "composite",
+      "bind": "guest.birth_date",
+      "required": true,
+      "label": "B.6. Data urodzenia (rok / miesiąc / dzień)",
+      "hint": "ISO date YYYY-MM-DD",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "parts": {
+        "rok": {
+          "page": 3,
+          "x0": 206.09,
+          "pitch": 16.475,
+          "count": 4,
+          "y": 612.81,
+          "cell_h": 10.83
+        },
+        "mies": {
+          "page": 3,
+          "x0": 288.45,
+          "pitch": 16.5,
+          "count": 2,
+          "y": 612.81,
+          "cell_h": 10.83
+        },
+        "dzien": {
+          "page": 3,
+          "edges_x": [
+            338.91,
+            354.42,
+            370.88
+          ],
+          "y": 612.81,
+          "cell_h": 10.83
+        }
+      }
+    },
+    "p3.miejsce_urodzenia": {
+      "type": "comb",
+      "bind": "guest.birth_place",
+      "label": "B.7. Miejsce urodzenia",
+      "grid": "p3.main",
+      "y": 579.55,
+      "cell_h": 10.83
+    },
+    "p3.kraj_urodzenia": {
+      "type": "comb",
+      "bind": "guest.birth_country",
+      "label": "B.8. Kraj urodzenia",
+      "grid": "p3.main",
+      "y": 553.04,
+      "cell_h": 10.83
+    },
+    "p3.obywatelstwo": {
+      "type": "comb",
+      "bind": "guest.citizenship",
+      "required": true,
+      "label": "B.9. Obywatelstwo",
+      "grid": "p3.main",
+      "y": 519.01,
+      "cell_h": 9.82
+    },
+    "p3.stopien_pokrewienstwa": {
+      "type": "comb",
+      "bind": "guest.relationship",
+      "label": "B.10. Stopień pokrewieństwa z zapraszającym",
+      "grid": "p3.main",
+      "y": 497.19,
+      "cell_h": 10.88
+    },
+    "p3.dokument_podrozy": {
+      "type": "comb",
+      "bind": "guest.travel_document",
+      "required": true,
+      "label": "B.11. Seria i numer dokumentu podróży",
+      "grid": "p3.main",
+      "y": 463.49
+    },
+    "p3.zagr_miejscowosc": {
+      "type": "comb",
+      "bind": "guest.address_abroad.city",
+      "label": "B.I.1. Miejscowość",
+      "grid": "p3.address",
+      "y": 399.93,
+      "cell_h": 10.83
+    },
+    "p3.zagr_ulica": {
+      "type": "comb",
+      "bind": "guest.address_abroad.street",
+      "label": "B.I.2. Ulica",
+      "grid": "p3.address",
+      "y": 382.63,
+      "cell_h": 10.83
+    },
+    "p3.zagr_numer_domu": {
+      "type": "comb",
+      "bind": "guest.address_abroad.house_number",
+      "label": "B.I.3. Numer domu",
+      "grid": "p3.address",
+      "y": 365.33,
+      "count": 7,
+      "cell_h": 10.83
+    },
+    "p3.zagr_numer_mieszkania": {
+      "type": "comb",
+      "bind": "guest.address_abroad.apartment_number",
+      "label": "B.I.4. Numer mieszkania",
+      "page": 3,
+      "x0": 420.16,
+      "pitch": 16.5986,
+      "count": 7,
+      "y": 365.33,
+      "cell_h": 10.83
+    },
+    "p3.zagr_kod_pocztowy": {
+      "type": "composite",
+      "bind": "guest.address_abroad.postal_code",
+      "label": "B.I.5. Kod pocztowy",
+      "hint": "the printed grid is XX-XXX; longer foreign codes do not fit",
+      "pattern": "^(?<a>[0-9A-Z]{2})-?(?<b>[0-9A-Z]{3})$",
+      "parts": {
+        "a": {
+          "page": 3,
+          "x0": 204.19,
+          "pitch": 16.6,
+          "count": 2,
+          "y": 332.0,
+          "cell_h": 10.77
+        },
+        "b": {
+          "page": 3,
+          "x0": 253.96,
+          "pitch": 16.61,
+          "count": 3,
+          "y": 332.0,
+          "cell_h": 10.77
+        }
+      }
+    },
+    "p3.zagr_kraj": {
+      "type": "comb",
+      "bind": "guest.address_abroad.country",
+      "label": "B.I.6. Kraj",
+      "grid": "p3.address",
+      "y": 313.7,
+      "cell_h": 10.83
+    },
+    "p3.pl_miejscowosc": {
+      "type": "comb",
+      "bind": "guest.address_in_poland.city",
+      "required": true,
+      "label": "B.II.1. Miejscowość",
+      "grid": "p3.address",
+      "y": 249.87
+    },
+    "p3.pl_ulica": {
+      "type": "comb",
+      "bind": "guest.address_in_poland.street",
+      "label": "B.II.2. Ulica",
+      "grid": "p3.address",
+      "y": 232.57
+    },
+    "p3.pl_numer_domu": {
+      "type": "comb",
+      "bind": "guest.address_in_poland.house_number",
+      "required": true,
+      "label": "B.II.3. Numer domu",
+      "grid": "p3.address",
+      "y": 215.27,
+      "count": 7
+    },
+    "p3.pl_numer_mieszkania": {
+      "type": "comb",
+      "bind": "guest.address_in_poland.apartment_number",
+      "label": "B.II.4. Numer mieszkania",
+      "page": 3,
+      "x0": 420.16,
+      "pitch": 16.5986,
+      "count": 7,
+      "y": 215.27,
+      "cell_h": 10.77
+    },
+    "p3.pl_kod_pocztowy": {
+      "type": "composite",
+      "bind": "guest.address_in_poland.postal_code",
+      "required": true,
+      "label": "B.II.5. Kod pocztowy",
+      "pattern": "^(?<a>\\d{2})-(?<b>\\d{3})$",
+      "parts": {
+        "a": {
+          "page": 3,
+          "x0": 204.19,
+          "pitch": 16.6,
+          "count": 2,
+          "y": 188.77,
+          "cell_h": 10.77
+        },
+        "b": {
+          "page": 3,
+          "x0": 253.96,
+          "pitch": 16.61,
+          "count": 3,
+          "y": 188.77,
+          "cell_h": 10.77
+        }
+      }
+    },
+    "p4.cel_pobytu": {
+      "type": "multiline",
+      "bind": "visit.purpose",
+      "required": true,
+      "label": "III. Cel pobytu",
+      "style": "free_compact",
+      "page": 4,
+      "x0": 55.0,
+      "x1": 532.2,
+      "lines": [
+        743.2,
+        730.2,
+        717.2,
+        704.1,
+        691.1,
+        678.1
+      ],
+      "line_h": 12.0
+    },
+    "p4.zalacznik_1": {
+      "type": "text",
+      "bind": "attachments.1",
+      "label": "Załącznik nr 1",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        604.82,
+        471.4,
+        10.0
+      ],
+      "hint": "Załączniki do wniosku / Attachments to the application: one document per line; data may give a list (\"attachments\": [\"…\", \"…\"])"
+    },
+    "p4.zalacznik_2": {
+      "type": "text",
+      "bind": "attachments.2",
+      "label": "Załącznik nr 2",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        593.66,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_3": {
+      "type": "text",
+      "bind": "attachments.3",
+      "label": "Załącznik nr 3",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        582.5,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_4": {
+      "type": "text",
+      "bind": "attachments.4",
+      "label": "Załącznik nr 4",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        571.34,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_5": {
+      "type": "text",
+      "bind": "attachments.5",
+      "label": "Załącznik nr 5",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        560.18,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_6": {
+      "type": "text",
+      "bind": "attachments.6",
+      "label": "Załącznik nr 6",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        549.02,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_7": {
+      "type": "text",
+      "bind": "attachments.7",
+      "label": "Załącznik nr 7",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        537.86,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_8": {
+      "type": "text",
+      "bind": "attachments.8",
+      "label": "Załącznik nr 8",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        526.7,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_9": {
+      "type": "text",
+      "bind": "attachments.9",
+      "label": "Załącznik nr 9",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        515.54,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.zalacznik_10": {
+      "type": "text",
+      "bind": "attachments.10",
+      "label": "Załącznik nr 10",
+      "style": "free_compact",
+      "page": 4,
+      "rect": [
+        73.0,
+        504.38,
+        471.4,
+        10.0
+      ]
+    },
+    "p4.okres_od": {
+      "type": "text",
+      "bind": "visit.date_from",
+      "required": true,
+      "align": "center",
+      "label": "Zapraszam ... na okres od",
+      "hint": "ISO date YYYY-MM-DD",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "format": "{dzien}.{mies}.{rok}",
+      "page": 4,
+      "rect": [
+        287.0,
+        474.4,
+        137.2,
+        12.0
+      ]
+    },
+    "p4.okres_do": {
+      "type": "text",
+      "bind": "visit.date_to",
+      "required": true,
+      "align": "center",
+      "label": "Zapraszam ... na okres od ... do",
+      "hint": "ISO date YYYY-MM-DD",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "format": "{dzien}.{mies}.{rok}",
+      "page": 4,
+      "rect": [
+        438.7,
+        474.4,
+        100.0,
+        12.0
+      ]
+    },
+    "p6.data_podpisu": {
+      "type": "composite",
+      "bind": "application.date",
+      "label": "Data i podpis zapraszającego (rok / miesiąc / dzień)",
+      "hint": "the same date as on page 1; the signature is handwritten",
+      "pattern": "^(?<rok>\\d{4})-(?<mies>\\d{2})-(?<dzien>\\d{2})$",
+      "parts": {
+        "rok": {
+          "page": 6,
+          "x0": 370.72,
+          "pitch": 16.475,
+          "count": 4,
+          "y": 417.85,
+          "cell_h": 10.77
+        },
+        "mies": {
+          "page": 6,
+          "x0": 453.13,
+          "pitch": 16.465,
+          "count": 2,
+          "y": 417.85,
+          "cell_h": 10.77
+        },
+        "dzien": {
+          "page": 6,
+          "edges_x": [
+            497.94,
+            519.05,
+            535.51
+          ],
+          "y": 417.85,
+          "cell_h": 10.77
+        }
+      }
+    }
+  }
+}

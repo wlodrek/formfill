@@ -1,0 +1,1347 @@
+{
+  "$defs": {
+    "CheckboxField": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "type": {
+          "const": "checkbox",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "bind",
+        "page",
+        "rect"
+      ],
+      "title": "CheckboxField",
+      "type": "object"
+    },
+    "CombField": {
+      "additionalProperties": false,
+      "description": "One value in a row of cells. ``continuation`` lists further rows the value wraps into (a long surname\nor town on a form that prints two rows of cells for it): words stay whole when they can.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "grid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid"
+        },
+        "edges_x": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edges X"
+        },
+        "x0": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X0"
+        },
+        "pitch": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "cell_h": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell H"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "type": {
+          "const": "comb",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "align": {
+          "default": "left",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "title": "Align",
+          "type": "string"
+        },
+        "on_overflow": {
+          "default": "error",
+          "enum": [
+            "error",
+            "truncate"
+          ],
+          "title": "On Overflow",
+          "type": "string"
+        },
+        "enum": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "regex the final text must fully match",
+          "title": "Pattern"
+        },
+        "continuation": {
+          "description": "further rows of cells, in reading order, the value continues into",
+          "items": {
+            "$ref": "#/$defs/CombGeometry"
+          },
+          "title": "Continuation",
+          "type": "array"
+        }
+      },
+      "required": [
+        "y",
+        "type",
+        "bind"
+      ],
+      "title": "CombField",
+      "type": "object"
+    },
+    "CombGeometry": {
+      "additionalProperties": false,
+      "description": "A row of contiguous character cells, described by the **centre lines of its dividers**.\n\n``N`` cells have ``N + 1`` dividers; cell *i* spans ``edges[i] .. edges[i+1]``. Using divider\ncentre lines (not \"left edge + width\") keeps every cell centre exact on irregular paper grids.\n\nExactly one source of dividers:\n  * ``grid``                      – reuse a named row pattern (optionally only its first ``count`` cells);\n  * ``edges_x``                   – explicit divider positions (irregular rows);\n  * ``x0`` + ``pitch`` + ``count`` – regular row: dividers at ``x0 + i*pitch``, i = 0..count.\n``y`` is the bottom of the cell interior (top of the base stroke); ``cell_h`` its height.",
+      "properties": {
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "grid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid"
+        },
+        "edges_x": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edges X"
+        },
+        "x0": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X0"
+        },
+        "pitch": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "cell_h": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cell H"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "y"
+      ],
+      "title": "CombGeometry",
+      "type": "object"
+    },
+    "CompositeField": {
+      "additionalProperties": false,
+      "description": "One canonical value split across several combs by a regex with named groups.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "type": {
+          "const": "composite",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        },
+        "parts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CombGeometry"
+          },
+          "title": "Parts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "bind",
+        "pattern",
+        "parts"
+      ],
+      "title": "CompositeField",
+      "type": "object"
+    },
+    "CoordSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "const": "pt",
+          "default": "pt",
+          "title": "Units",
+          "type": "string"
+        },
+        "origin": {
+          "const": "bottom-left",
+          "default": "bottom-left",
+          "title": "Origin",
+          "type": "string"
+        },
+        "box": {
+          "const": "MediaBox",
+          "default": "MediaBox",
+          "title": "Box",
+          "type": "string"
+        }
+      },
+      "title": "CoordSpec",
+      "type": "object"
+    },
+    "FitSpec": {
+      "additionalProperties": false,
+      "description": "How free text reacts when it does not fit its box.",
+      "properties": {
+        "mode": {
+          "default": "none",
+          "enum": [
+            "none",
+            "shrink"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "min_size": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Size"
+        }
+      },
+      "title": "FitSpec",
+      "type": "object"
+    },
+    "Grid": {
+      "additionalProperties": false,
+      "description": "A reusable row pattern shared by several comb rows of one page (they differ only in ``y``).",
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "edges_x": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edges X"
+        },
+        "x0": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X0"
+        },
+        "pitch": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "cell_h": {
+          "exclusiveMinimum": 0,
+          "title": "Cell H",
+          "type": "number"
+        }
+      },
+      "required": [
+        "page",
+        "cell_h"
+      ],
+      "title": "Grid",
+      "type": "object"
+    },
+    "MultilineField": {
+      "additionalProperties": false,
+      "description": "Word-wrapped text over writing lines. ``lines`` are the bottom y of each line, top to bottom.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "type": {
+          "const": "multiline",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "x0": {
+          "title": "X0",
+          "type": "number"
+        },
+        "x1": {
+          "title": "X1",
+          "type": "number"
+        },
+        "lines": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        },
+        "line_h": {
+          "exclusiveMinimum": 0,
+          "title": "Line H",
+          "type": "number"
+        },
+        "align": {
+          "default": "left",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Align",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "bind",
+        "page",
+        "x0",
+        "x1",
+        "lines",
+        "line_h"
+      ],
+      "title": "MultilineField",
+      "type": "object"
+    },
+    "PageRect": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "rect"
+      ],
+      "title": "PageRect",
+      "type": "object"
+    },
+    "RadioField": {
+      "additionalProperties": false,
+      "description": "Mutually exclusive boxes; the bound value selects which option is marked.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "type": {
+          "const": "radio",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": {
+            "$ref": "#/$defs/PageRect"
+          },
+          "minProperties": 1,
+          "title": "Options",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "bind",
+        "options"
+      ],
+      "title": "RadioField",
+      "type": "object"
+    },
+    "StyleSpec": {
+      "additionalProperties": false,
+      "description": "A named, inheritable bundle of typographic settings. Unset keys come from ``extends``.",
+      "properties": {
+        "extends": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extends"
+        },
+        "font": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "TTF path, relative to the manifest file",
+          "title": "Font"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "ink": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "#RRGGBB",
+          "title": "Ink"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transform"
+        },
+        "valign": {
+          "anyOf": [
+            {
+              "enum": [
+                "center",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "center: capital letters centred in the box; bottom: descender line on the box bottom",
+          "title": "Valign"
+        },
+        "baseline_shift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "optical correction in pt, + is up",
+          "title": "Baseline Shift"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FitSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "glyph": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "mark glyph for checkbox / radio",
+          "title": "Glyph"
+        }
+      },
+      "title": "StyleSpec",
+      "type": "object"
+    },
+    "TemplateInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "locale": {
+          "title": "Locale",
+          "type": "string"
+        },
+        "kind": {
+          "const": "static_vector",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/TemplateSource"
+        },
+        "coords": {
+          "$ref": "#/$defs/CoordSpec",
+          "default": {
+            "units": "pt",
+            "origin": "bottom-left",
+            "box": "MediaBox"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "locale",
+        "kind",
+        "source"
+      ],
+      "title": "TemplateInfo",
+      "type": "object"
+    },
+    "TemplateSource": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "PDF path, relative to the manifest file",
+          "title": "File",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "pages": {
+          "minimum": 1,
+          "title": "Pages",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "pages"
+      ],
+      "title": "TemplateSource",
+      "type": "object"
+    },
+    "TextField": {
+      "additionalProperties": false,
+      "description": "A single line of free text inside ``rect``. Optional ``pattern``+``format`` reformat the value.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "verbatim label printed on the form",
+          "title": "Label"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "guidance for humans and the data binder",
+          "title": "Hint"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "transform": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "appended after the style transforms",
+          "title": "Transform"
+        },
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "bind": {
+          "title": "Bind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "align": {
+          "default": "left",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Align",
+          "type": "string"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "str.format template using the pattern's named groups",
+          "title": "Format"
+        }
+      },
+      "required": [
+        "type",
+        "bind",
+        "page",
+        "rect"
+      ],
+      "title": "TextField",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "$Schema"
+    },
+    "manifest_version": {
+      "const": "1.0",
+      "title": "Manifest Version",
+      "type": "string"
+    },
+    "template": {
+      "$ref": "#/$defs/TemplateInfo"
+    },
+    "styles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/StyleSpec"
+      },
+      "title": "Styles",
+      "type": "object"
+    },
+    "defaults": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "field type -> style name used when a field sets no style",
+      "title": "Defaults",
+      "type": "object"
+    },
+    "grids": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Grid"
+      },
+      "title": "Grids",
+      "type": "object"
+    },
+    "fields": {
+      "additionalProperties": {
+        "discriminator": {
+          "mapping": {
+            "checkbox": "#/$defs/CheckboxField",
+            "comb": "#/$defs/CombField",
+            "composite": "#/$defs/CompositeField",
+            "multiline": "#/$defs/MultilineField",
+            "radio": "#/$defs/RadioField",
+            "text": "#/$defs/TextField"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/CombField"
+          },
+          {
+            "$ref": "#/$defs/CompositeField"
+          },
+          {
+            "$ref": "#/$defs/TextField"
+          },
+          {
+            "$ref": "#/$defs/MultilineField"
+          },
+          {
+            "$ref": "#/$defs/CheckboxField"
+          },
+          {
+            "$ref": "#/$defs/RadioField"
+          }
+        ]
+      },
+      "title": "Fields",
+      "type": "object"
+    }
+  },
+  "required": [
+    "manifest_version",
+    "template",
+    "styles",
+    "fields"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

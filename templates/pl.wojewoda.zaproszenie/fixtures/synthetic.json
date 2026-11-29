@@ -1,0 +1,74 @@
+{
+  "_comment": "SYNTHETIC test data. All people, numbers and addresses are fictional. Stresses every Polish diacritic.",
+  "application": {
+    "date": "2027-05-02"
+  },
+  "authority": {
+    "name": "WOJEWODA LUBUSKI"
+  },
+  "inviter": {
+    "kind": "osoba_fizyczna",
+    "surname": "ŚLĄSKA-ŻÓŁTOWSKA-WIERZBICKA",
+    "given_names": "JÓZEFINA ŁUCJA",
+    "birth_date": "1979-02-28",
+    "birth_place": "ŁÓDŹ",
+    "citizenship": "POLSKIE",
+    "address": {
+      "city": "KĘDZIERZYN-KOŹLE ZACHODNI OSIEDLE",
+      "street": "NIEPODLEGŁOŚCI",
+      "house_number": "12B",
+      "apartment_number": "45",
+      "postal_code": "65-001"
+    },
+    "phone": "500100200",
+    "id_document": {
+      "type": "DOWÓD OSOBISTY",
+      "series": "ABC",
+      "number": "123456"
+    },
+    "dependents_count": 3,
+    "housing": {
+      "own_dwelling": true,
+      "legal_title": "WŁASNOŚĆ",
+      "area_m2": "62",
+      "registered_permanent": "3",
+      "registered_temporary": "0",
+      "other_place": false
+    },
+    "invitations_last_year": "1",
+    "financial_means": "PRACA NA UMOWĘ O PRACĘ, WYNAGRODZENIE 8500 ZŁ BRUTTO MIESIĘCZNIE; MIESZKANIE WŁASNOŚCIOWE"
+  },
+  "guest": {
+    "surname": "KOWALENKO",
+    "previous_surnames": "PETRENKO",
+    "given_names": "OKSANA",
+    "father_name": "IWAN",
+    "sex": "K",
+    "birth_date": "1990-12-01",
+    "birth_place": "ŻYTOMIERZ",
+    "birth_country": "UKRAINA",
+    "citizenship": "UKRAIŃSKIE",
+    "relationship": "KUZYNKA",
+    "travel_document": "XY0000000",
+    "address_abroad": {
+      "city": "ŻYTOMIERZ",
+      "street": "KIJOWSKA",
+      "house_number": "12",
+      "apartment_number": "7",
+      "postal_code": "10-001",
+      "country": "UKRAINA"
+    },
+    "address_in_poland": {
+      "city": "ZIELONA GÓRA",
+      "street": "NIEPODLEGŁOŚCI",
+      "house_number": "12B",
+      "apartment_number": "45",
+      "postal_code": "65-001"
+    }
+  },
+  "visit": {
+    "purpose": "ODWIEDZINY RODZINNE ORAZ WSPÓLNE ZWIEDZANIE ZABYTKÓW ZIELONEJ GÓRY I OKOLIC W OKRESIE WAKACYJNYM",
+    "date_from": "2027-07-01",
+    "date_to": "2027-07-14"
+  }
+}

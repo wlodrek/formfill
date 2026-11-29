@@ -1,0 +1,28 @@
+name: Request a Form Template
+description: Suggest an official public PDF form to add as a curated template
+title: "[Form]: "
+labels: ["template"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⚠️ Only **official public blank forms** can be added. **NEVER** upload filled forms containing personal information.
+  - type: input
+    id: country
+    attributes:
+      label: Country & Language
+      placeholder: "e.g., Poland (PL), Germany (DE), Spain (ES)"
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: Official Government / Institution URL for the blank PDF
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / Edge Cases
+      description: Mention multi-page tables, comb boxes, or special formatting.

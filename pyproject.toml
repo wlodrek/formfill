@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formfill"
+version = "0.5.0"
+description = "Universal Form Filling Engine: manifest-driven overlay filling of static PDF forms"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6",
+    "fonttools>=4.40",
+    "pymupdf>=1.24",
+    "anthropic>=2.0",
+]
+
+[project.urls]
+Homepage = "https://formfill.help"
+Repository = "https://github.com/wlodrek/formfill"
+Issues = "https://github.com/wlodrek/formfill/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+formfill = "formfill.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["formfill*"]
+
+[tool.setuptools.package-data]
+formfill = ["ui/static/*", "ui/static/i18n/*.json", "lexicon/data/*.json", "manifest/schema/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,14 @@
+{
+  "_doc": "Closed-vocabulary values recognised in any of the six languages. Single letters are listed in both scripts on purpose (Latin M vs Cyrillic М).",
+  "bool": {
+    "true": ["true", "yes", "y", "tak", "t", "да", "так", "ja", "x", "х", "1", "+", "✓", "✔", "☑", "☒", "on", "si", "oui"],
+    "false": ["false", "no", "n", "nie", "нет", "не", "ні", "nein", "0", "-", "−", "off", "non", "☐"]
+  },
+  "sex": {
+    "female": ["k", "kobieta", "żeńska", "kobieca", "f", "female", "woman", "w", "weiblich", "frau",
+               "ж", "жен", "женский", "женщина", "жаночы", "жан", "жанчына", "жін", "жіноча", "жінка", "жіночий"],
+    "male": ["m", "м", "mężczyzna", "męska", "męski", "male", "man", "männlich", "mann",
+             "муж", "мужской", "мужчина", "мужчынскі", "мужч", "мужчына", "ч", "чол", "чоловіча", "чоловік", "чоловічий"]
+  },
+  "noise": ["г", "гг", "год", "года", "году", "r", "rok", "roku", "р", "року", "рік", "goda", "jahr", "year"]
+}

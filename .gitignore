@@ -1,0 +1,36 @@
+# Internal AI agent logs/buffers (kept outside the public repository)
+CLAUDE*.md
+GEMINI*.md
+CHAT_HISTORY.md
+MASTER_PROMPT.md
+SYSTEM_PROMPT.md
+ROADMAP.md
+FABLE_*.md
+dual-agent-starter-kit/
+
+# Personal data, client PDFs, and legacy artifacts — never commit
+private/
+/*.pdf
+*.pdf.bak
+.env
+.env.*
+
+# Generated output and local form cache (may contain filled user forms)
+output/
+verification/
+templates/cache/
+
+# Python cache, venv & build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# OS and editor temporary files
+.DS_Store
+.build/
+*.swp
+*~

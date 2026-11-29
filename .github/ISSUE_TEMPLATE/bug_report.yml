@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug or rendering issue (NEVER attach real personal PDFs or passport data!)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⚠️ **PRIVACY WARNING:** **NEVER** attach filled PDFs, passport numbers, personal addresses, or screenshots containing real personal data! Always use fictional/synthetic data.
+  - type: checkboxes
+    id: pii_check
+    attributes:
+      label: Privacy Check
+      options:
+        - label: I confirm this report and any attachments contain ZERO real personal data (PII).
+          required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `./FormFill.sh` or `formfill auto ...`
+        2. Upload blank official template PDF
+        3. Enter synthetic text...

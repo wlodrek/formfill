@@ -1,0 +1,1227 @@
+{
+  "_doc": "Field concepts. Phrases are matched on whole words after folding (case, diacritics, apostrophes); the longest phrase wins. A concept may carry a value (checkbox labels such as 'Kobieta / Female').",
+  "person.surname": {
+    "pl": [
+      "nazwisko"
+    ],
+    "be": [
+      "прозвішча"
+    ],
+    "ru": [
+      "фамилия"
+    ],
+    "uk": [
+      "прізвище"
+    ],
+    "en": [
+      "surname",
+      "last name",
+      "family name"
+    ],
+    "de": [
+      "nachname",
+      "familienname"
+    ]
+  },
+  "person.previous_surnames": {
+    "pl": [
+      "nazwiska poprzednie",
+      "nazwisko poprzednie",
+      "poprzednie nazwiska",
+      "nazwisko rodowe"
+    ],
+    "be": [
+      "папярэдняе прозвішча",
+      "папярэднія прозвішчы",
+      "дзявочае прозвішча"
+    ],
+    "ru": [
+      "прежняя фамилия",
+      "прежние фамилии",
+      "девичья фамилия",
+      "предыдущая фамилия"
+    ],
+    "uk": [
+      "попереднє прізвище",
+      "попередні прізвища",
+      "дівоче прізвище"
+    ],
+    "en": [
+      "previous surname",
+      "previous surnames",
+      "former surname",
+      "former surnames",
+      "maiden name",
+      "birth name"
+    ],
+    "de": [
+      "geburtsname",
+      "frühere namen",
+      "früherer name",
+      "früherer nachname"
+    ]
+  },
+  "person.given_names": {
+    "pl": [
+      "imię",
+      "imiona",
+      "imię imiona"
+    ],
+    "be": [
+      "імя",
+      "імёны"
+    ],
+    "ru": [
+      "имя",
+      "имена"
+    ],
+    "uk": [
+      "ім'я",
+      "імена"
+    ],
+    "en": [
+      "first name",
+      "first names",
+      "given name",
+      "given names",
+      "forename",
+      "forenames"
+    ],
+    "de": [
+      "vorname",
+      "vornamen"
+    ]
+  },
+  "person.patronymic": {
+    "pl": [
+      "imię odojcowskie"
+    ],
+    "be": [
+      "імя па бацьку"
+    ],
+    "ru": [
+      "отчество"
+    ],
+    "uk": [
+      "по батькові"
+    ],
+    "en": [
+      "patronymic"
+    ],
+    "de": [
+      "vatersname",
+      "patronym"
+    ]
+  },
+  "person.father_name": {
+    "pl": [
+      "imię ojca"
+    ],
+    "be": [
+      "імя бацькі"
+    ],
+    "ru": [
+      "имя отца"
+    ],
+    "uk": [
+      "ім'я батька"
+    ],
+    "en": [
+      "father's name",
+      "father name",
+      "name of father",
+      "father's first name"
+    ],
+    "de": [
+      "vorname des vaters",
+      "name des vaters"
+    ]
+  },
+  "person.mother_name": {
+    "pl": [
+      "imię matki"
+    ],
+    "be": [
+      "імя маці"
+    ],
+    "ru": [
+      "имя матери"
+    ],
+    "uk": [
+      "ім'я матері"
+    ],
+    "en": [
+      "mother's name",
+      "mother name",
+      "name of mother",
+      "mother's first name"
+    ],
+    "de": [
+      "vorname der mutter",
+      "name der mutter"
+    ]
+  },
+  "person.mother_maiden_name": {
+    "pl": [
+      "nazwisko rodowe matki"
+    ],
+    "be": [
+      "дзявочае прозвішча маці"
+    ],
+    "ru": [
+      "девичья фамилия матери"
+    ],
+    "uk": [
+      "дівоче прізвище матері"
+    ],
+    "en": [
+      "mother's maiden name"
+    ],
+    "de": [
+      "geburtsname der mutter"
+    ]
+  },
+  "person.sex": {
+    "pl": [
+      "płeć"
+    ],
+    "be": [
+      "пол"
+    ],
+    "ru": [
+      "пол"
+    ],
+    "uk": [
+      "стать"
+    ],
+    "en": [
+      "sex",
+      "gender"
+    ],
+    "de": [
+      "geschlecht"
+    ]
+  },
+  "person.sex=female": {
+    "pl": [
+      "kobieta",
+      "żeńska"
+    ],
+    "be": [
+      "жанчына",
+      "жаночы"
+    ],
+    "ru": [
+      "женщина",
+      "женский"
+    ],
+    "uk": [
+      "жінка",
+      "жіноча"
+    ],
+    "en": [
+      "female",
+      "woman"
+    ],
+    "de": [
+      "weiblich",
+      "frau"
+    ]
+  },
+  "person.sex=male": {
+    "pl": [
+      "mężczyzna",
+      "męska"
+    ],
+    "be": [
+      "мужчына",
+      "мужчынскі"
+    ],
+    "ru": [
+      "мужчина",
+      "мужской"
+    ],
+    "uk": [
+      "чоловік",
+      "чоловіча"
+    ],
+    "en": [
+      "male",
+      "man"
+    ],
+    "de": [
+      "männlich",
+      "mann"
+    ]
+  },
+  "person.birth_date": {
+    "pl": [
+      "data urodzenia"
+    ],
+    "be": [
+      "дата нараджэння"
+    ],
+    "ru": [
+      "дата рождения"
+    ],
+    "uk": [
+      "дата народження"
+    ],
+    "en": [
+      "date of birth",
+      "birth date",
+      "birthdate",
+      "dob"
+    ],
+    "de": [
+      "geburtsdatum"
+    ]
+  },
+  "person.birth_place": {
+    "pl": [
+      "miejsce urodzenia",
+      "miejscowość urodzenia"
+    ],
+    "be": [
+      "месца нараджэння"
+    ],
+    "ru": [
+      "место рождения"
+    ],
+    "uk": [
+      "місце народження"
+    ],
+    "en": [
+      "place of birth",
+      "birth place",
+      "birthplace"
+    ],
+    "de": [
+      "geburtsort"
+    ]
+  },
+  "person.birth_country": {
+    "pl": [
+      "kraj urodzenia",
+      "państwo urodzenia"
+    ],
+    "be": [
+      "краіна нараджэння"
+    ],
+    "ru": [
+      "страна рождения"
+    ],
+    "uk": [
+      "країна народження"
+    ],
+    "en": [
+      "country of birth",
+      "birth country"
+    ],
+    "de": [
+      "geburtsland"
+    ]
+  },
+  "person.citizenship": {
+    "pl": [
+      "obywatelstwo"
+    ],
+    "be": [
+      "грамадзянства"
+    ],
+    "ru": [
+      "гражданство"
+    ],
+    "uk": [
+      "громадянство"
+    ],
+    "en": [
+      "citizenship",
+      "nationality"
+    ],
+    "de": [
+      "staatsangehörigkeit",
+      "staatsbürgerschaft"
+    ]
+  },
+  "person.marital_status": {
+    "pl": [
+      "stan cywilny"
+    ],
+    "be": [
+      "сямейны стан"
+    ],
+    "ru": [
+      "семейное положение"
+    ],
+    "uk": [
+      "сімейний стан"
+    ],
+    "en": [
+      "marital status",
+      "civil status"
+    ],
+    "de": [
+      "familienstand"
+    ]
+  },
+  "person.profession": {
+    "pl": [
+      "zawód"
+    ],
+    "be": [
+      "прафесія"
+    ],
+    "ru": [
+      "профессия"
+    ],
+    "uk": [
+      "професія"
+    ],
+    "en": [
+      "occupation",
+      "profession"
+    ],
+    "de": [
+      "beruf"
+    ]
+  },
+  "person.pesel": {
+    "pl": [
+      "pesel",
+      "numer pesel",
+      "nr pesel"
+    ],
+    "be": [
+      "pesel"
+    ],
+    "ru": [
+      "pesel"
+    ],
+    "uk": [
+      "pesel"
+    ],
+    "en": [
+      "pesel",
+      "pesel number"
+    ],
+    "de": [
+      "pesel"
+    ]
+  },
+  "person.phone": {
+    "pl": [
+      "telefon",
+      "numer telefonu",
+      "nr telefonu",
+      "tel"
+    ],
+    "be": [
+      "тэлефон",
+      "нумар тэлефона"
+    ],
+    "ru": [
+      "телефон",
+      "номер телефона",
+      "тел"
+    ],
+    "uk": [
+      "телефон",
+      "номер телефону",
+      "тел"
+    ],
+    "en": [
+      "phone",
+      "telephone",
+      "phone number",
+      "telephone number",
+      "mobile"
+    ],
+    "de": [
+      "telefon",
+      "telefonnummer",
+      "handy"
+    ]
+  },
+  "person.email": {
+    "pl": [
+      "e-mail",
+      "email",
+      "adres e-mail",
+      "adres email",
+      "poczta elektroniczna"
+    ],
+    "be": [
+      "электронная пошта",
+      "e-mail",
+      "email"
+    ],
+    "ru": [
+      "электронная почта",
+      "e-mail",
+      "email"
+    ],
+    "uk": [
+      "електронна пошта",
+      "e-mail",
+      "email"
+    ],
+    "en": [
+      "email",
+      "e-mail",
+      "email address",
+      "e-mail address"
+    ],
+    "de": [
+      "e-mail",
+      "email",
+      "e-mail-adresse"
+    ]
+  },
+  "address.full": {
+    "pl": [
+      "adres",
+      "adres zamieszkania"
+    ],
+    "be": [
+      "адрас",
+      "адрас пражывання"
+    ],
+    "ru": [
+      "адрес",
+      "адрес проживания",
+      "адрес места жительства"
+    ],
+    "uk": [
+      "адреса",
+      "адреса проживання"
+    ],
+    "en": [
+      "address",
+      "home address",
+      "residential address"
+    ],
+    "de": [
+      "adresse",
+      "anschrift",
+      "wohnanschrift"
+    ]
+  },
+  "address.country": {
+    "pl": [
+      "kraj",
+      "państwo"
+    ],
+    "be": [
+      "краіна"
+    ],
+    "ru": [
+      "страна"
+    ],
+    "uk": [
+      "країна"
+    ],
+    "en": [
+      "country"
+    ],
+    "de": [
+      "land",
+      "staat"
+    ]
+  },
+  "address.region": {
+    "pl": [
+      "województwo"
+    ],
+    "be": [
+      "вобласць"
+    ],
+    "ru": [
+      "область",
+      "регион"
+    ],
+    "uk": [
+      "область"
+    ],
+    "en": [
+      "region",
+      "province"
+    ],
+    "de": [
+      "bundesland"
+    ]
+  },
+  "address.city": {
+    "pl": [
+      "miejscowość",
+      "miasto"
+    ],
+    "be": [
+      "населены пункт",
+      "горад"
+    ],
+    "ru": [
+      "населенный пункт",
+      "город"
+    ],
+    "uk": [
+      "населений пункт",
+      "місто"
+    ],
+    "en": [
+      "city",
+      "town",
+      "locality"
+    ],
+    "de": [
+      "ort",
+      "stadt",
+      "wohnort"
+    ]
+  },
+  "address.street": {
+    "pl": [
+      "ulica",
+      "ul"
+    ],
+    "be": [
+      "вуліца"
+    ],
+    "ru": [
+      "улица"
+    ],
+    "uk": [
+      "вулиця"
+    ],
+    "en": [
+      "street"
+    ],
+    "de": [
+      "straße",
+      "strasse"
+    ]
+  },
+  "address.house_number": {
+    "pl": [
+      "numer domu",
+      "nr domu"
+    ],
+    "be": [
+      "нумар дома",
+      "дом"
+    ],
+    "ru": [
+      "номер дома",
+      "дом"
+    ],
+    "uk": [
+      "номер будинку",
+      "будинок"
+    ],
+    "en": [
+      "house number",
+      "building number"
+    ],
+    "de": [
+      "hausnummer"
+    ]
+  },
+  "address.apartment_number": {
+    "pl": [
+      "numer mieszkania",
+      "nr mieszkania",
+      "numer lokalu",
+      "nr lokalu"
+    ],
+    "be": [
+      "нумар кватэры",
+      "кватэра"
+    ],
+    "ru": [
+      "номер квартиры",
+      "квартира"
+    ],
+    "uk": [
+      "номер квартири",
+      "квартира"
+    ],
+    "en": [
+      "apartment number",
+      "flat number",
+      "apartment",
+      "flat"
+    ],
+    "de": [
+      "wohnungsnummer",
+      "wohnung"
+    ]
+  },
+  "address.postal_code": {
+    "pl": [
+      "kod pocztowy"
+    ],
+    "be": [
+      "паштовы індэкс",
+      "індэкс"
+    ],
+    "ru": [
+      "почтовый индекс",
+      "индекс"
+    ],
+    "uk": [
+      "поштовий індекс",
+      "індекс"
+    ],
+    "en": [
+      "postal code",
+      "postcode",
+      "zip code",
+      "zip"
+    ],
+    "de": [
+      "postleitzahl",
+      "plz"
+    ]
+  },
+  "document.type": {
+    "pl": [
+      "rodzaj dokumentu",
+      "typ dokumentu"
+    ],
+    "be": [
+      "від дакумента",
+      "тып дакумента"
+    ],
+    "ru": [
+      "вид документа",
+      "тип документа"
+    ],
+    "uk": [
+      "вид документа",
+      "тип документа"
+    ],
+    "en": [
+      "document type",
+      "type of document"
+    ],
+    "de": [
+      "dokumentart",
+      "art des dokuments"
+    ]
+  },
+  "document.series": {
+    "pl": [
+      "seria",
+      "seria dokumentu"
+    ],
+    "be": [
+      "серыя"
+    ],
+    "ru": [
+      "серия"
+    ],
+    "uk": [
+      "серія"
+    ],
+    "en": [
+      "series"
+    ],
+    "de": [
+      "serie"
+    ]
+  },
+  "document.number": {
+    "pl": [
+      "numer",
+      "numer dokumentu",
+      "nr dokumentu",
+      "numer paszportu",
+      "nr paszportu"
+    ],
+    "be": [
+      "нумар",
+      "нумар дакумента",
+      "нумар пашпарта"
+    ],
+    "ru": [
+      "номер",
+      "номер документа",
+      "номер паспорта"
+    ],
+    "uk": [
+      "номер",
+      "номер документа",
+      "номер паспорта"
+    ],
+    "en": [
+      "number",
+      "document number",
+      "passport number",
+      "passport no"
+    ],
+    "de": [
+      "nummer",
+      "dokumentnummer",
+      "passnummer",
+      "reisepassnummer"
+    ]
+  },
+  "document.series_number": {
+    "pl": [
+      "seria i numer",
+      "seria i numer dokumentu",
+      "seria i nr",
+      "seria i numer paszportu"
+    ],
+    "be": [
+      "серыя і нумар",
+      "серыя і нумар пашпарта"
+    ],
+    "ru": [
+      "серия и номер",
+      "серия и номер паспорта"
+    ],
+    "uk": [
+      "серія і номер",
+      "серія та номер",
+      "серія та номер паспорта"
+    ],
+    "en": [
+      "series and number",
+      "document series and number"
+    ],
+    "de": [
+      "serie und nummer"
+    ]
+  },
+  "document.issue_date": {
+    "pl": [
+      "data wydania"
+    ],
+    "be": [
+      "дата выдачы"
+    ],
+    "ru": [
+      "дата выдачи"
+    ],
+    "uk": [
+      "дата видачі"
+    ],
+    "en": [
+      "date of issue",
+      "issue date"
+    ],
+    "de": [
+      "ausstellungsdatum"
+    ]
+  },
+  "document.expiry_date": {
+    "pl": [
+      "data ważności",
+      "ważny do",
+      "termin ważności"
+    ],
+    "be": [
+      "тэрмін дзеяння",
+      "сапраўдны да"
+    ],
+    "ru": [
+      "срок действия",
+      "действителен до"
+    ],
+    "uk": [
+      "термін дії",
+      "дійсний до"
+    ],
+    "en": [
+      "expiry date",
+      "date of expiry",
+      "valid until",
+      "expiration date"
+    ],
+    "de": [
+      "gültig bis",
+      "ablaufdatum"
+    ]
+  },
+  "document.issuer": {
+    "pl": [
+      "organ wydający",
+      "wydany przez"
+    ],
+    "be": [
+      "кім выдадзены",
+      "орган выдачы"
+    ],
+    "ru": [
+      "кем выдан",
+      "орган выдачи"
+    ],
+    "uk": [
+      "ким виданий",
+      "орган що видав"
+    ],
+    "en": [
+      "issuing authority",
+      "issued by"
+    ],
+    "de": [
+      "ausstellende behörde",
+      "ausgestellt von"
+    ]
+  },
+  "visit.purpose": {
+    "pl": [
+      "cel pobytu",
+      "cel podróży",
+      "cel wizyty"
+    ],
+    "be": [
+      "мэта візіту",
+      "мэта паездкі",
+      "мэта знаходжання"
+    ],
+    "ru": [
+      "цель визита",
+      "цель поездки",
+      "цель пребывания"
+    ],
+    "uk": [
+      "мета візиту",
+      "мета поїздки",
+      "мета перебування"
+    ],
+    "en": [
+      "purpose of stay",
+      "purpose of visit",
+      "purpose of travel",
+      "purpose of journey"
+    ],
+    "de": [
+      "zweck des aufenthalts",
+      "reisezweck",
+      "aufenthaltszweck"
+    ]
+  },
+  "visit.date_from": {
+    "pl": [
+      "data przyjazdu",
+      "data wjazdu",
+      "na okres od",
+      "okres pobytu od",
+      "okres od"
+    ],
+    "be": [
+      "дата прыезду",
+      "дата ўезду",
+      "на перыяд з",
+      "перыяд знаходжання з",
+      "перыяд з"
+    ],
+    "ru": [
+      "дата въезда",
+      "дата прибытия",
+      "дата приезда",
+      "на период с",
+      "период пребывания с",
+      "период с"
+    ],
+    "uk": [
+      "дата в'їзду",
+      "дата прибуття",
+      "на період з",
+      "період перебування з",
+      "період з"
+    ],
+    "en": [
+      "date of arrival",
+      "arrival date",
+      "date of entry",
+      "for the period from",
+      "period from"
+    ],
+    "de": [
+      "einreisedatum",
+      "ankunftsdatum",
+      "für den zeitraum vom",
+      "zeitraum vom"
+    ]
+  },
+  "visit.date_to": {
+    "pl": [
+      "data wyjazdu",
+      "okres od do",
+      "na okres od do",
+      "okres do"
+    ],
+    "be": [
+      "дата выезду",
+      "дата ад'езду",
+      "перыяд з па",
+      "на перыяд з па",
+      "перыяд па"
+    ],
+    "ru": [
+      "дата выезда",
+      "дата отъезда",
+      "период с по",
+      "на период с по",
+      "период по"
+    ],
+    "uk": [
+      "дата виїзду",
+      "дата від'їзду",
+      "період з по",
+      "на період з по",
+      "період по"
+    ],
+    "en": [
+      "date of departure",
+      "departure date",
+      "period from to",
+      "for the period from to",
+      "period to"
+    ],
+    "de": [
+      "ausreisedatum",
+      "abreisedatum",
+      "zeitraum vom bis",
+      "für den zeitraum vom bis",
+      "zeitraum bis"
+    ]
+  },
+  "visit.attachment": {
+    "pl": [
+      "załącznik",
+      "załączniki",
+      "załączniki do wniosku"
+    ],
+    "be": [
+      "дадатак",
+      "дадаткі",
+      "дадаткі да заявы"
+    ],
+    "ru": [
+      "приложение",
+      "приложения",
+      "приложения к заявлению"
+    ],
+    "uk": [
+      "додаток",
+      "додатки",
+      "додатки до заяви"
+    ],
+    "en": [
+      "attachment",
+      "attachments",
+      "attachments to the application",
+      "enclosure",
+      "enclosures"
+    ],
+    "de": [
+      "anlage",
+      "anlagen",
+      "beilage",
+      "beilagen",
+      "anlagen zum antrag"
+    ]
+  },
+  "person.regon": {
+    "pl": [
+      "regon",
+      "numer regon"
+    ],
+    "en": [
+      "regon",
+      "regon number"
+    ],
+    "de": [
+      "regon",
+      "regon nummer"
+    ],
+    "ru": [
+      "регон",
+      "номер регон"
+    ],
+    "be": [
+      "рэгон",
+      "нумар рэгон"
+    ],
+    "uk": [
+      "регон",
+      "номер регон"
+    ]
+  },
+  "person.financial_means": {
+    "pl": [
+      "możliwości majątkowe i zarobkowe",
+      "możliwości majątkowe",
+      "możliwości zarobkowe",
+      "sytuacja materialna"
+    ],
+    "en": [
+      "resources and the earning capacity",
+      "earning capacity",
+      "financial means"
+    ],
+    "ru": [
+      "имущественные и заработные возможности",
+      "материальное положение",
+      "финансовые возможности"
+    ],
+    "be": [
+      "маёмасныя і заробкавыя магчымасці",
+      "матэрыяльнае становішча",
+      "фінансавыя магчымасці"
+    ],
+    "uk": [
+      "майнові та заробітні можливості",
+      "матеріальне становище",
+      "фінансові можливості"
+    ],
+    "de": [
+      "vermögens und erwerbsverhältnisse",
+      "finanzielle mittel",
+      "einkommensverhältnisse"
+    ]
+  },
+  "visit.application_date": {
+    "pl": [
+      "data złożenia wniosku",
+      "miejsce i data złożenia wniosku",
+      "data wniosku",
+      "data wypełnienia",
+      "data sporządzenia",
+      "=data",
+      "=dnia",
+      "data i podpis"
+    ],
+    "en": [
+      "date of filing the application",
+      "application date",
+      "date of application",
+      "date of completion",
+      "=date",
+      "date and signature"
+    ],
+    "ru": [
+      "дата подачи заявления",
+      "дата заявления",
+      "дата заполнения",
+      "=дата",
+      "дата и подпись"
+    ],
+    "be": [
+      "дата падачы заявы",
+      "дата заявы",
+      "дата запаўнення",
+      "=дата",
+      "дата і подпіс"
+    ],
+    "uk": [
+      "дата подання заяви",
+      "дата заяви",
+      "дата заповнення",
+      "=дата",
+      "дата і підпис"
+    ],
+    "de": [
+      "datum der antragstellung",
+      "antragsdatum",
+      "ausfüllungsdatum",
+      "=datum",
+      "datum und unterschrift"
+    ]
+  },
+  "visit.dateline": {
+    "pl": [
+      "miejscowość data",
+      "miejscowość i data",
+      "miejscowość dnia",
+      "miejsce i data",
+      "miejsce data",
+      "miejscowość dnia data"
+    ],
+    "en": [
+      "place and date",
+      "place date"
+    ],
+    "de": [
+      "ort und datum",
+      "ort datum"
+    ],
+    "ru": [
+      "место и дата",
+      "место дата",
+      "населенный пункт и дата"
+    ],
+    "be": [
+      "месца і дата",
+      "месца дата"
+    ],
+    "uk": [
+      "місце і дата",
+      "місце дата"
+    ]
+  },
+  "visit.application_place": {
+    "pl": [
+      "miejsce złożenia wniosku",
+      "miejscowość złożenia wniosku"
+    ],
+    "en": [
+      "place of filing the application",
+      "place of application"
+    ],
+    "de": [
+      "ort der antragstellung"
+    ],
+    "ru": [
+      "место подачи заявления"
+    ],
+    "be": [
+      "месца падачы заявы"
+    ],
+    "uk": [
+      "місце подання заяви"
+    ]
+  },
+  "form.office_use": {
+    "pl": [
+      "wypełnia urząd",
+      "wypełnia organ",
+      "adnotacje urzędowe",
+      "do użytku służbowego",
+      "wypełnia organ rozpatrujący wniosek"
+    ],
+    "be": [
+      "для службовых адзнак",
+      "для службовага карыстання",
+      "запаўняе орган"
+    ],
+    "ru": [
+      "для служебных отметок",
+      "для служебного пользования",
+      "заполняется органом"
+    ],
+    "uk": [
+      "для службових відміток",
+      "для службового використання",
+      "заповнює орган"
+    ],
+    "en": [
+      "office use",
+      "official use",
+      "for office use only",
+      "for official use only",
+      "official annotations"
+    ],
+    "de": [
+      "nur für behördliche vermerke",
+      "amtliche vermerke",
+      "vom amt auszufüllen",
+      "nur für den dienstgebrauch"
+    ]
+  },
+  "_comment_whole": "A phrase starting with '=' matches only a label made of such words alone ('Data', 'Data / Date'), never 'Data wydania'."
+}

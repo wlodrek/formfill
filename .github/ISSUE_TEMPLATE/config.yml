@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private)
+    url: https://github.com/wlodrek/formfill/security/advisories/new
+    about: Report a security issue privately without exposing personal data or exploits.
+  - name: Web Version (Coming Soon)
+    url: https://formfill.help
+    about: Browser-native FormFill website.

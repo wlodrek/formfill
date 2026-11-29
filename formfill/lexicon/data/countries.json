@@ -1,0 +1,1782 @@
+{
+ "_doc": "ISO 3166-1 alpha-2 -> per language: names (first = canonical) and the citizenship adjective. Translating these reference values is allowed; personal names are never transliterated.",
+ "PL": {
+  "pl": {
+   "names": [
+    "Polska"
+   ],
+   "adj": "polskie"
+  },
+  "be": {
+   "names": [
+    "Польшча"
+   ],
+   "adj": "польскае"
+  },
+  "ru": {
+   "names": [
+    "Польша"
+   ],
+   "adj": "польское"
+  },
+  "uk": {
+   "names": [
+    "Польща"
+   ],
+   "adj": "польське"
+  },
+  "en": {
+   "names": [
+    "Poland"
+   ],
+   "adj": "Polish"
+  },
+  "de": {
+   "names": [
+    "Polen"
+   ],
+   "adj": "polnisch"
+  }
+ },
+ "BY": {
+  "pl": {
+   "names": [
+    "Białoruś"
+   ],
+   "adj": "białoruskie"
+  },
+  "be": {
+   "names": [
+    "Беларусь",
+    "Рэспубліка Беларусь"
+   ],
+   "adj": "беларускае"
+  },
+  "ru": {
+   "names": [
+    "Беларусь",
+    "Республика Беларусь",
+    "Белоруссия"
+   ],
+   "adj": "белорусское"
+  },
+  "uk": {
+   "names": [
+    "Білорусь",
+    "Республіка Білорусь"
+   ],
+   "adj": "білоруське"
+  },
+  "en": {
+   "names": [
+    "Belarus",
+    "Republic of Belarus"
+   ],
+   "adj": "Belarusian"
+  },
+  "de": {
+   "names": [
+    "Belarus",
+    "Weißrussland"
+   ],
+   "adj": "belarussisch"
+  }
+ },
+ "UA": {
+  "pl": {
+   "names": [
+    "Ukraina"
+   ],
+   "adj": "ukraińskie"
+  },
+  "be": {
+   "names": [
+    "Украіна"
+   ],
+   "adj": "украінскае"
+  },
+  "ru": {
+   "names": [
+    "Украина"
+   ],
+   "adj": "украинское"
+  },
+  "uk": {
+   "names": [
+    "Україна"
+   ],
+   "adj": "українське"
+  },
+  "en": {
+   "names": [
+    "Ukraine"
+   ],
+   "adj": "Ukrainian"
+  },
+  "de": {
+   "names": [
+    "Ukraine"
+   ],
+   "adj": "ukrainisch"
+  }
+ },
+ "RU": {
+  "pl": {
+   "names": [
+    "Rosja",
+    "Federacja Rosyjska"
+   ],
+   "adj": "rosyjskie"
+  },
+  "be": {
+   "names": [
+    "Расія",
+    "Расійская Федэрацыя"
+   ],
+   "adj": "расійскае"
+  },
+  "ru": {
+   "names": [
+    "Россия",
+    "Российская Федерация"
+   ],
+   "adj": "российское"
+  },
+  "uk": {
+   "names": [
+    "Росія",
+    "Російська Федерація"
+   ],
+   "adj": "російське"
+  },
+  "en": {
+   "names": [
+    "Russia",
+    "Russian Federation"
+   ],
+   "adj": "Russian"
+  },
+  "de": {
+   "names": [
+    "Russland",
+    "Russische Föderation"
+   ],
+   "adj": "russisch"
+  }
+ },
+ "DE": {
+  "pl": {
+   "names": [
+    "Niemcy"
+   ],
+   "adj": "niemieckie"
+  },
+  "be": {
+   "names": [
+    "Германія"
+   ],
+   "adj": "нямецкае"
+  },
+  "ru": {
+   "names": [
+    "Германия"
+   ],
+   "adj": "немецкое"
+  },
+  "uk": {
+   "names": [
+    "Німеччина"
+   ],
+   "adj": "німецьке"
+  },
+  "en": {
+   "names": [
+    "Germany"
+   ],
+   "adj": "German"
+  },
+  "de": {
+   "names": [
+    "Deutschland"
+   ],
+   "adj": "deutsch"
+  }
+ },
+ "LT": {
+  "pl": {
+   "names": [
+    "Litwa"
+   ],
+   "adj": "litewskie"
+  },
+  "be": {
+   "names": [
+    "Літва"
+   ],
+   "adj": "літоўскае"
+  },
+  "ru": {
+   "names": [
+    "Литва"
+   ],
+   "adj": "литовское"
+  },
+  "uk": {
+   "names": [
+    "Литва"
+   ],
+   "adj": "литовське"
+  },
+  "en": {
+   "names": [
+    "Lithuania"
+   ],
+   "adj": "Lithuanian"
+  },
+  "de": {
+   "names": [
+    "Litauen"
+   ],
+   "adj": "litauisch"
+  }
+ },
+ "LV": {
+  "pl": {
+   "names": [
+    "Łotwa"
+   ],
+   "adj": "łotewskie"
+  },
+  "be": {
+   "names": [
+    "Латвія"
+   ],
+   "adj": "латвійскае"
+  },
+  "ru": {
+   "names": [
+    "Латвия"
+   ],
+   "adj": "латвийское"
+  },
+  "uk": {
+   "names": [
+    "Латвія"
+   ],
+   "adj": "латвійське"
+  },
+  "en": {
+   "names": [
+    "Latvia"
+   ],
+   "adj": "Latvian"
+  },
+  "de": {
+   "names": [
+    "Lettland"
+   ],
+   "adj": "lettisch"
+  }
+ },
+ "EE": {
+  "pl": {
+   "names": [
+    "Estonia"
+   ],
+   "adj": "estońskie"
+  },
+  "be": {
+   "names": [
+    "Эстонія"
+   ],
+   "adj": "эстонскае"
+  },
+  "ru": {
+   "names": [
+    "Эстония"
+   ],
+   "adj": "эстонское"
+  },
+  "uk": {
+   "names": [
+    "Естонія"
+   ],
+   "adj": "естонське"
+  },
+  "en": {
+   "names": [
+    "Estonia"
+   ],
+   "adj": "Estonian"
+  },
+  "de": {
+   "names": [
+    "Estland"
+   ],
+   "adj": "estnisch"
+  }
+ },
+ "CZ": {
+  "pl": {
+   "names": [
+    "Czechy",
+    "Republika Czeska"
+   ],
+   "adj": "czeskie"
+  },
+  "be": {
+   "names": [
+    "Чэхія"
+   ],
+   "adj": "чэшскае"
+  },
+  "ru": {
+   "names": [
+    "Чехия"
+   ],
+   "adj": "чешское"
+  },
+  "uk": {
+   "names": [
+    "Чехія"
+   ],
+   "adj": "чеське"
+  },
+  "en": {
+   "names": [
+    "Czechia",
+    "Czech Republic"
+   ],
+   "adj": "Czech"
+  },
+  "de": {
+   "names": [
+    "Tschechien"
+   ],
+   "adj": "tschechisch"
+  }
+ },
+ "SK": {
+  "pl": {
+   "names": [
+    "Słowacja"
+   ],
+   "adj": "słowackie"
+  },
+  "be": {
+   "names": [
+    "Славакія"
+   ],
+   "adj": "славацкае"
+  },
+  "ru": {
+   "names": [
+    "Словакия"
+   ],
+   "adj": "словацкое"
+  },
+  "uk": {
+   "names": [
+    "Словаччина"
+   ],
+   "adj": "словацьке"
+  },
+  "en": {
+   "names": [
+    "Slovakia"
+   ],
+   "adj": "Slovak"
+  },
+  "de": {
+   "names": [
+    "Slowakei"
+   ],
+   "adj": "slowakisch"
+  }
+ },
+ "AT": {
+  "pl": {
+   "names": [
+    "Austria"
+   ],
+   "adj": "austriackie"
+  },
+  "be": {
+   "names": [
+    "Аўстрыя"
+   ],
+   "adj": "аўстрыйскае"
+  },
+  "ru": {
+   "names": [
+    "Австрия"
+   ],
+   "adj": "австрийское"
+  },
+  "uk": {
+   "names": [
+    "Австрія"
+   ],
+   "adj": "австрійське"
+  },
+  "en": {
+   "names": [
+    "Austria"
+   ],
+   "adj": "Austrian"
+  },
+  "de": {
+   "names": [
+    "Österreich"
+   ],
+   "adj": "österreichisch"
+  }
+ },
+ "FR": {
+  "pl": {
+   "names": [
+    "Francja"
+   ],
+   "adj": "francuskie"
+  },
+  "be": {
+   "names": [
+    "Францыя"
+   ],
+   "adj": "французскае"
+  },
+  "ru": {
+   "names": [
+    "Франция"
+   ],
+   "adj": "французское"
+  },
+  "uk": {
+   "names": [
+    "Франція"
+   ],
+   "adj": "французьке"
+  },
+  "en": {
+   "names": [
+    "France"
+   ],
+   "adj": "French"
+  },
+  "de": {
+   "names": [
+    "Frankreich"
+   ],
+   "adj": "französisch"
+  }
+ },
+ "IT": {
+  "pl": {
+   "names": [
+    "Włochy"
+   ],
+   "adj": "włoskie"
+  },
+  "be": {
+   "names": [
+    "Італія"
+   ],
+   "adj": "італьянскае"
+  },
+  "ru": {
+   "names": [
+    "Италия"
+   ],
+   "adj": "итальянское"
+  },
+  "uk": {
+   "names": [
+    "Італія"
+   ],
+   "adj": "італійське"
+  },
+  "en": {
+   "names": [
+    "Italy"
+   ],
+   "adj": "Italian"
+  },
+  "de": {
+   "names": [
+    "Italien"
+   ],
+   "adj": "italienisch"
+  }
+ },
+ "ES": {
+  "pl": {
+   "names": [
+    "Hiszpania"
+   ],
+   "adj": "hiszpańskie"
+  },
+  "be": {
+   "names": [
+    "Іспанія"
+   ],
+   "adj": "іспанскае"
+  },
+  "ru": {
+   "names": [
+    "Испания"
+   ],
+   "adj": "испанское"
+  },
+  "uk": {
+   "names": [
+    "Іспанія"
+   ],
+   "adj": "іспанське"
+  },
+  "en": {
+   "names": [
+    "Spain"
+   ],
+   "adj": "Spanish"
+  },
+  "de": {
+   "names": [
+    "Spanien"
+   ],
+   "adj": "spanisch"
+  }
+ },
+ "GB": {
+  "pl": {
+   "names": [
+    "Wielka Brytania",
+    "Zjednoczone Królestwo"
+   ],
+   "adj": "brytyjskie"
+  },
+  "be": {
+   "names": [
+    "Вялікабрытанія"
+   ],
+   "adj": "брытанскае"
+  },
+  "ru": {
+   "names": [
+    "Великобритания"
+   ],
+   "adj": "британское"
+  },
+  "uk": {
+   "names": [
+    "Велика Британія"
+   ],
+   "adj": "британське"
+  },
+  "en": {
+   "names": [
+    "United Kingdom",
+    "Great Britain",
+    "UK"
+   ],
+   "adj": "British"
+  },
+  "de": {
+   "names": [
+    "Vereinigtes Königreich",
+    "Großbritannien"
+   ],
+   "adj": "britisch"
+  }
+ },
+ "US": {
+  "pl": {
+   "names": [
+    "Stany Zjednoczone",
+    "USA"
+   ],
+   "adj": "amerykańskie"
+  },
+  "be": {
+   "names": [
+    "ЗША"
+   ],
+   "adj": "амерыканскае"
+  },
+  "ru": {
+   "names": [
+    "США",
+    "Соединённые Штаты"
+   ],
+   "adj": "американское"
+  },
+  "uk": {
+   "names": [
+    "США"
+   ],
+   "adj": "американське"
+  },
+  "en": {
+   "names": [
+    "United States",
+    "USA",
+    "United States of America"
+   ],
+   "adj": "American"
+  },
+  "de": {
+   "names": [
+    "Vereinigte Staaten",
+    "USA"
+   ],
+   "adj": "amerikanisch"
+  }
+ },
+ "CA": {
+  "pl": {
+   "names": [
+    "Kanada"
+   ],
+   "adj": "kanadyjskie"
+  },
+  "be": {
+   "names": [
+    "Канада"
+   ],
+   "adj": "канадскае"
+  },
+  "ru": {
+   "names": [
+    "Канада"
+   ],
+   "adj": "канадское"
+  },
+  "uk": {
+   "names": [
+    "Канада"
+   ],
+   "adj": "канадське"
+  },
+  "en": {
+   "names": [
+    "Canada"
+   ],
+   "adj": "Canadian"
+  },
+  "de": {
+   "names": [
+    "Kanada"
+   ],
+   "adj": "kanadisch"
+  }
+ },
+ "NL": {
+  "pl": {
+   "names": [
+    "Holandia",
+    "Niderlandy"
+   ],
+   "adj": "niderlandzkie"
+  },
+  "be": {
+   "names": [
+    "Нідэрланды"
+   ],
+   "adj": "нідэрландскае"
+  },
+  "ru": {
+   "names": [
+    "Нидерланды"
+   ],
+   "adj": "нидерландское"
+  },
+  "uk": {
+   "names": [
+    "Нідерланди"
+   ],
+   "adj": "нідерландське"
+  },
+  "en": {
+   "names": [
+    "Netherlands"
+   ],
+   "adj": "Dutch"
+  },
+  "de": {
+   "names": [
+    "Niederlande"
+   ],
+   "adj": "niederländisch"
+  }
+ },
+ "BE": {
+  "pl": {
+   "names": [
+    "Belgia"
+   ],
+   "adj": "belgijskie"
+  },
+  "be": {
+   "names": [
+    "Бельгія"
+   ],
+   "adj": "бельгійскае"
+  },
+  "ru": {
+   "names": [
+    "Бельгия"
+   ],
+   "adj": "бельгийское"
+  },
+  "uk": {
+   "names": [
+    "Бельгія"
+   ],
+   "adj": "бельгійське"
+  },
+  "en": {
+   "names": [
+    "Belgium"
+   ],
+   "adj": "Belgian"
+  },
+  "de": {
+   "names": [
+    "Belgien"
+   ],
+   "adj": "belgisch"
+  }
+ },
+ "SE": {
+  "pl": {
+   "names": [
+    "Szwecja"
+   ],
+   "adj": "szwedzkie"
+  },
+  "be": {
+   "names": [
+    "Швецыя"
+   ],
+   "adj": "шведскае"
+  },
+  "ru": {
+   "names": [
+    "Швеция"
+   ],
+   "adj": "шведское"
+  },
+  "uk": {
+   "names": [
+    "Швеція"
+   ],
+   "adj": "шведське"
+  },
+  "en": {
+   "names": [
+    "Sweden"
+   ],
+   "adj": "Swedish"
+  },
+  "de": {
+   "names": [
+    "Schweden"
+   ],
+   "adj": "schwedisch"
+  }
+ },
+ "NO": {
+  "pl": {
+   "names": [
+    "Norwegia"
+   ],
+   "adj": "norweskie"
+  },
+  "be": {
+   "names": [
+    "Нарвегія"
+   ],
+   "adj": "нарвежскае"
+  },
+  "ru": {
+   "names": [
+    "Норвегия"
+   ],
+   "adj": "норвежское"
+  },
+  "uk": {
+   "names": [
+    "Норвегія"
+   ],
+   "adj": "норвезьке"
+  },
+  "en": {
+   "names": [
+    "Norway"
+   ],
+   "adj": "Norwegian"
+  },
+  "de": {
+   "names": [
+    "Norwegen"
+   ],
+   "adj": "norwegisch"
+  }
+ },
+ "FI": {
+  "pl": {
+   "names": [
+    "Finlandia"
+   ],
+   "adj": "fińskie"
+  },
+  "be": {
+   "names": [
+    "Фінляндыя"
+   ],
+   "adj": "фінскае"
+  },
+  "ru": {
+   "names": [
+    "Финляндия"
+   ],
+   "adj": "финское"
+  },
+  "uk": {
+   "names": [
+    "Фінляндія"
+   ],
+   "adj": "фінське"
+  },
+  "en": {
+   "names": [
+    "Finland"
+   ],
+   "adj": "Finnish"
+  },
+  "de": {
+   "names": [
+    "Finnland"
+   ],
+   "adj": "finnisch"
+  }
+ },
+ "DK": {
+  "pl": {
+   "names": [
+    "Dania"
+   ],
+   "adj": "duńskie"
+  },
+  "be": {
+   "names": [
+    "Данія"
+   ],
+   "adj": "дацкае"
+  },
+  "ru": {
+   "names": [
+    "Дания"
+   ],
+   "adj": "датское"
+  },
+  "uk": {
+   "names": [
+    "Данія"
+   ],
+   "adj": "данське"
+  },
+  "en": {
+   "names": [
+    "Denmark"
+   ],
+   "adj": "Danish"
+  },
+  "de": {
+   "names": [
+    "Dänemark"
+   ],
+   "adj": "dänisch"
+  }
+ },
+ "IE": {
+  "pl": {
+   "names": [
+    "Irlandia"
+   ],
+   "adj": "irlandzkie"
+  },
+  "be": {
+   "names": [
+    "Ірландыя"
+   ],
+   "adj": "ірландскае"
+  },
+  "ru": {
+   "names": [
+    "Ирландия"
+   ],
+   "adj": "ирландское"
+  },
+  "uk": {
+   "names": [
+    "Ірландія"
+   ],
+   "adj": "ірландське"
+  },
+  "en": {
+   "names": [
+    "Ireland"
+   ],
+   "adj": "Irish"
+  },
+  "de": {
+   "names": [
+    "Irland"
+   ],
+   "adj": "irisch"
+  }
+ },
+ "PT": {
+  "pl": {
+   "names": [
+    "Portugalia"
+   ],
+   "adj": "portugalskie"
+  },
+  "be": {
+   "names": [
+    "Партугалія"
+   ],
+   "adj": "партугальскае"
+  },
+  "ru": {
+   "names": [
+    "Португалия"
+   ],
+   "adj": "португальское"
+  },
+  "uk": {
+   "names": [
+    "Португалія"
+   ],
+   "adj": "португальське"
+  },
+  "en": {
+   "names": [
+    "Portugal"
+   ],
+   "adj": "Portuguese"
+  },
+  "de": {
+   "names": [
+    "Portugal"
+   ],
+   "adj": "portugiesisch"
+  }
+ },
+ "GR": {
+  "pl": {
+   "names": [
+    "Grecja"
+   ],
+   "adj": "greckie"
+  },
+  "be": {
+   "names": [
+    "Грэцыя"
+   ],
+   "adj": "грэчаскае"
+  },
+  "ru": {
+   "names": [
+    "Греция"
+   ],
+   "adj": "греческое"
+  },
+  "uk": {
+   "names": [
+    "Греція"
+   ],
+   "adj": "грецьке"
+  },
+  "en": {
+   "names": [
+    "Greece"
+   ],
+   "adj": "Greek"
+  },
+  "de": {
+   "names": [
+    "Griechenland"
+   ],
+   "adj": "griechisch"
+  }
+ },
+ "HU": {
+  "pl": {
+   "names": [
+    "Węgry"
+   ],
+   "adj": "węgierskie"
+  },
+  "be": {
+   "names": [
+    "Венгрыя"
+   ],
+   "adj": "венгерскае"
+  },
+  "ru": {
+   "names": [
+    "Венгрия"
+   ],
+   "adj": "венгерское"
+  },
+  "uk": {
+   "names": [
+    "Угорщина"
+   ],
+   "adj": "угорське"
+  },
+  "en": {
+   "names": [
+    "Hungary"
+   ],
+   "adj": "Hungarian"
+  },
+  "de": {
+   "names": [
+    "Ungarn"
+   ],
+   "adj": "ungarisch"
+  }
+ },
+ "RO": {
+  "pl": {
+   "names": [
+    "Rumunia"
+   ],
+   "adj": "rumuńskie"
+  },
+  "be": {
+   "names": [
+    "Румынія"
+   ],
+   "adj": "румынскае"
+  },
+  "ru": {
+   "names": [
+    "Румыния"
+   ],
+   "adj": "румынское"
+  },
+  "uk": {
+   "names": [
+    "Румунія"
+   ],
+   "adj": "румунське"
+  },
+  "en": {
+   "names": [
+    "Romania"
+   ],
+   "adj": "Romanian"
+  },
+  "de": {
+   "names": [
+    "Rumänien"
+   ],
+   "adj": "rumänisch"
+  }
+ },
+ "BG": {
+  "pl": {
+   "names": [
+    "Bułgaria"
+   ],
+   "adj": "bułgarskie"
+  },
+  "be": {
+   "names": [
+    "Балгарыя"
+   ],
+   "adj": "балгарскае"
+  },
+  "ru": {
+   "names": [
+    "Болгария"
+   ],
+   "adj": "болгарское"
+  },
+  "uk": {
+   "names": [
+    "Болгарія"
+   ],
+   "adj": "болгарське"
+  },
+  "en": {
+   "names": [
+    "Bulgaria"
+   ],
+   "adj": "Bulgarian"
+  },
+  "de": {
+   "names": [
+    "Bulgarien"
+   ],
+   "adj": "bulgarisch"
+  }
+ },
+ "HR": {
+  "pl": {
+   "names": [
+    "Chorwacja"
+   ],
+   "adj": "chorwackie"
+  },
+  "be": {
+   "names": [
+    "Харватыя"
+   ],
+   "adj": "харвацкае"
+  },
+  "ru": {
+   "names": [
+    "Хорватия"
+   ],
+   "adj": "хорватское"
+  },
+  "uk": {
+   "names": [
+    "Хорватія"
+   ],
+   "adj": "хорватське"
+  },
+  "en": {
+   "names": [
+    "Croatia"
+   ],
+   "adj": "Croatian"
+  },
+  "de": {
+   "names": [
+    "Kroatien"
+   ],
+   "adj": "kroatisch"
+  }
+ },
+ "SI": {
+  "pl": {
+   "names": [
+    "Słowenia"
+   ],
+   "adj": "słoweńskie"
+  },
+  "be": {
+   "names": [
+    "Славенія"
+   ],
+   "adj": "славенскае"
+  },
+  "ru": {
+   "names": [
+    "Словения"
+   ],
+   "adj": "словенское"
+  },
+  "uk": {
+   "names": [
+    "Словенія"
+   ],
+   "adj": "словенське"
+  },
+  "en": {
+   "names": [
+    "Slovenia"
+   ],
+   "adj": "Slovenian"
+  },
+  "de": {
+   "names": [
+    "Slowenien"
+   ],
+   "adj": "slowenisch"
+  }
+ },
+ "CH": {
+  "pl": {
+   "names": [
+    "Szwajcaria"
+   ],
+   "adj": "szwajcarskie"
+  },
+  "be": {
+   "names": [
+    "Швейцарыя"
+   ],
+   "adj": "швейцарскае"
+  },
+  "ru": {
+   "names": [
+    "Швейцария"
+   ],
+   "adj": "швейцарское"
+  },
+  "uk": {
+   "names": [
+    "Швейцарія"
+   ],
+   "adj": "швейцарське"
+  },
+  "en": {
+   "names": [
+    "Switzerland"
+   ],
+   "adj": "Swiss"
+  },
+  "de": {
+   "names": [
+    "Schweiz"
+   ],
+   "adj": "schweizerisch"
+  }
+ },
+ "MD": {
+  "pl": {
+   "names": [
+    "Mołdawia",
+    "Republika Mołdawii"
+   ],
+   "adj": "mołdawskie"
+  },
+  "be": {
+   "names": [
+    "Малдова"
+   ],
+   "adj": "малдаўскае"
+  },
+  "ru": {
+   "names": [
+    "Молдова",
+    "Молдавия"
+   ],
+   "adj": "молдавское"
+  },
+  "uk": {
+   "names": [
+    "Молдова"
+   ],
+   "adj": "молдовське"
+  },
+  "en": {
+   "names": [
+    "Moldova"
+   ],
+   "adj": "Moldovan"
+  },
+  "de": {
+   "names": [
+    "Moldau",
+    "Republik Moldau"
+   ],
+   "adj": "moldauisch"
+  }
+ },
+ "GE": {
+  "pl": {
+   "names": [
+    "Gruzja"
+   ],
+   "adj": "gruzińskie"
+  },
+  "be": {
+   "names": [
+    "Грузія"
+   ],
+   "adj": "грузінскае"
+  },
+  "ru": {
+   "names": [
+    "Грузия"
+   ],
+   "adj": "грузинское"
+  },
+  "uk": {
+   "names": [
+    "Грузія"
+   ],
+   "adj": "грузинське"
+  },
+  "en": {
+   "names": [
+    "Georgia"
+   ],
+   "adj": "Georgian"
+  },
+  "de": {
+   "names": [
+    "Georgien"
+   ],
+   "adj": "georgisch"
+  }
+ },
+ "AM": {
+  "pl": {
+   "names": [
+    "Armenia"
+   ],
+   "adj": "ormiańskie"
+  },
+  "be": {
+   "names": [
+    "Арменія"
+   ],
+   "adj": "армянскае"
+  },
+  "ru": {
+   "names": [
+    "Армения"
+   ],
+   "adj": "армянское"
+  },
+  "uk": {
+   "names": [
+    "Вірменія"
+   ],
+   "adj": "вірменське"
+  },
+  "en": {
+   "names": [
+    "Armenia"
+   ],
+   "adj": "Armenian"
+  },
+  "de": {
+   "names": [
+    "Armenien"
+   ],
+   "adj": "armenisch"
+  }
+ },
+ "AZ": {
+  "pl": {
+   "names": [
+    "Azerbejdżan"
+   ],
+   "adj": "azerbejdżańskie"
+  },
+  "be": {
+   "names": [
+    "Азербайджан"
+   ],
+   "adj": "азербайджанскае"
+  },
+  "ru": {
+   "names": [
+    "Азербайджан"
+   ],
+   "adj": "азербайджанское"
+  },
+  "uk": {
+   "names": [
+    "Азербайджан"
+   ],
+   "adj": "азербайджанське"
+  },
+  "en": {
+   "names": [
+    "Azerbaijan"
+   ],
+   "adj": "Azerbaijani"
+  },
+  "de": {
+   "names": [
+    "Aserbaidschan"
+   ],
+   "adj": "aserbaidschanisch"
+  }
+ },
+ "KZ": {
+  "pl": {
+   "names": [
+    "Kazachstan"
+   ],
+   "adj": "kazachskie"
+  },
+  "be": {
+   "names": [
+    "Казахстан"
+   ],
+   "adj": "казахстанскае"
+  },
+  "ru": {
+   "names": [
+    "Казахстан"
+   ],
+   "adj": "казахстанское"
+  },
+  "uk": {
+   "names": [
+    "Казахстан"
+   ],
+   "adj": "казахстанське"
+  },
+  "en": {
+   "names": [
+    "Kazakhstan"
+   ],
+   "adj": "Kazakh"
+  },
+  "de": {
+   "names": [
+    "Kasachstan"
+   ],
+   "adj": "kasachisch"
+  }
+ },
+ "UZ": {
+  "pl": {
+   "names": [
+    "Uzbekistan"
+   ],
+   "adj": "uzbeckie"
+  },
+  "be": {
+   "names": [
+    "Узбекістан"
+   ],
+   "adj": "узбекскае"
+  },
+  "ru": {
+   "names": [
+    "Узбекистан"
+   ],
+   "adj": "узбекское"
+  },
+  "uk": {
+   "names": [
+    "Узбекистан"
+   ],
+   "adj": "узбецьке"
+  },
+  "en": {
+   "names": [
+    "Uzbekistan"
+   ],
+   "adj": "Uzbek"
+  },
+  "de": {
+   "names": [
+    "Usbekistan"
+   ],
+   "adj": "usbekisch"
+  }
+ },
+ "KG": {
+  "pl": {
+   "names": [
+    "Kirgistan"
+   ],
+   "adj": "kirgiskie"
+  },
+  "be": {
+   "names": [
+    "Кыргызстан"
+   ],
+   "adj": "кыргызскае"
+  },
+  "ru": {
+   "names": [
+    "Киргизия",
+    "Кыргызстан"
+   ],
+   "adj": "киргизское"
+  },
+  "uk": {
+   "names": [
+    "Киргизстан"
+   ],
+   "adj": "киргизьке"
+  },
+  "en": {
+   "names": [
+    "Kyrgyzstan"
+   ],
+   "adj": "Kyrgyz"
+  },
+  "de": {
+   "names": [
+    "Kirgisistan"
+   ],
+   "adj": "kirgisisch"
+  }
+ },
+ "TJ": {
+  "pl": {
+   "names": [
+    "Tadżykistan"
+   ],
+   "adj": "tadżyckie"
+  },
+  "be": {
+   "names": [
+    "Таджыкістан"
+   ],
+   "adj": "таджыкскае"
+  },
+  "ru": {
+   "names": [
+    "Таджикистан"
+   ],
+   "adj": "таджикское"
+  },
+  "uk": {
+   "names": [
+    "Таджикистан"
+   ],
+   "adj": "таджицьке"
+  },
+  "en": {
+   "names": [
+    "Tajikistan"
+   ],
+   "adj": "Tajik"
+  },
+  "de": {
+   "names": [
+    "Tadschikistan"
+   ],
+   "adj": "tadschikisch"
+  }
+ },
+ "TM": {
+  "pl": {
+   "names": [
+    "Turkmenistan"
+   ],
+   "adj": "turkmeńskie"
+  },
+  "be": {
+   "names": [
+    "Туркменістан"
+   ],
+   "adj": "туркменскае"
+  },
+  "ru": {
+   "names": [
+    "Туркмения",
+    "Туркменистан"
+   ],
+   "adj": "туркменское"
+  },
+  "uk": {
+   "names": [
+    "Туркменістан"
+   ],
+   "adj": "туркменське"
+  },
+  "en": {
+   "names": [
+    "Turkmenistan"
+   ],
+   "adj": "Turkmen"
+  },
+  "de": {
+   "names": [
+    "Turkmenistan"
+   ],
+   "adj": "turkmenisch"
+  }
+ },
+ "TR": {
+  "pl": {
+   "names": [
+    "Turcja"
+   ],
+   "adj": "tureckie"
+  },
+  "be": {
+   "names": [
+    "Турцыя"
+   ],
+   "adj": "турэцкае"
+  },
+  "ru": {
+   "names": [
+    "Турция"
+   ],
+   "adj": "турецкое"
+  },
+  "uk": {
+   "names": [
+    "Туреччина"
+   ],
+   "adj": "турецьке"
+  },
+  "en": {
+   "names": [
+    "Turkey",
+    "Türkiye"
+   ],
+   "adj": "Turkish"
+  },
+  "de": {
+   "names": [
+    "Türkei"
+   ],
+   "adj": "türkisch"
+  }
+ },
+ "IL": {
+  "pl": {
+   "names": [
+    "Izrael"
+   ],
+   "adj": "izraelskie"
+  },
+  "be": {
+   "names": [
+    "Ізраіль"
+   ],
+   "adj": "ізраільскае"
+  },
+  "ru": {
+   "names": [
+    "Израиль"
+   ],
+   "adj": "израильское"
+  },
+  "uk": {
+   "names": [
+    "Ізраїль"
+   ],
+   "adj": "ізраїльське"
+  },
+  "en": {
+   "names": [
+    "Israel"
+   ],
+   "adj": "Israeli"
+  },
+  "de": {
+   "names": [
+    "Israel"
+   ],
+   "adj": "israelisch"
+  }
+ },
+ "CN": {
+  "pl": {
+   "names": [
+    "Chiny"
+   ],
+   "adj": "chińskie"
+  },
+  "be": {
+   "names": [
+    "Кітай"
+   ],
+   "adj": "кітайскае"
+  },
+  "ru": {
+   "names": [
+    "Китай"
+   ],
+   "adj": "китайское"
+  },
+  "uk": {
+   "names": [
+    "Китай"
+   ],
+   "adj": "китайське"
+  },
+  "en": {
+   "names": [
+    "China"
+   ],
+   "adj": "Chinese"
+  },
+  "de": {
+   "names": [
+    "China"
+   ],
+   "adj": "chinesisch"
+  }
+ },
+ "IN": {
+  "pl": {
+   "names": [
+    "Indie"
+   ],
+   "adj": "indyjskie"
+  },
+  "be": {
+   "names": [
+    "Індыя"
+   ],
+   "adj": "індыйскае"
+  },
+  "ru": {
+   "names": [
+    "Индия"
+   ],
+   "adj": "индийское"
+  },
+  "uk": {
+   "names": [
+    "Індія"
+   ],
+   "adj": "індійське"
+  },
+  "en": {
+   "names": [
+    "India"
+   ],
+   "adj": "Indian"
+  },
+  "de": {
+   "names": [
+    "Indien"
+   ],
+   "adj": "indisch"
+  }
+ },
+ "VN": {
+  "pl": {
+   "names": [
+    "Wietnam"
+   ],
+   "adj": "wietnamskie"
+  },
+  "be": {
+   "names": [
+    "В'етнам"
+   ],
+   "adj": "в'етнамскае"
+  },
+  "ru": {
+   "names": [
+    "Вьетнам"
+   ],
+   "adj": "вьетнамское"
+  },
+  "uk": {
+   "names": [
+    "В'єтнам"
+   ],
+   "adj": "в'єтнамське"
+  },
+  "en": {
+   "names": [
+    "Vietnam",
+    "Viet Nam"
+   ],
+   "adj": "Vietnamese"
+  },
+  "de": {
+   "names": [
+    "Vietnam"
+   ],
+   "adj": "vietnamesisch"
+  }
+ }
+}
