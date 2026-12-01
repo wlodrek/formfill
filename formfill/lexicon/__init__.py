@@ -67,6 +67,13 @@ def has_cyrillic(text: str) -> bool:
     return bool(_CYRILLIC.search(text))
 
 
+def non_latin_letters(text: str) -> str:
+    """The letters of ``text`` that are not Latin ('Kowalski Ковальский' -> 'Ковальский'): Cyrillic, Greek,
+    Georgian, Arabic... A Latin-script form cannot take them; digits and punctuation are not letters."""
+    return "".join(c for c in text
+                   if c.isalpha() and c not in "ªº" and not unicodedata.name(c, "").startswith("LATIN"))
+
+
 @dataclass(frozen=True)
 class Phrase:
     words: tuple[str, ...]
@@ -225,5 +232,5 @@ def lexicon() -> Lexicon:
 
 
 __all__ = [
-    "LANGS", "LATIN_LANGS", "ConceptMatch", "Lexicon", "fold", "has_cyrillic", "lexicon", "nfc", "same_word", "words",
+    "LANGS", "LATIN_LANGS", "ConceptMatch", "Lexicon", "fold", "has_cyrillic", "lexicon", "nfc", "non_latin_letters", "same_word", "words",
 ]

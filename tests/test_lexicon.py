@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import unicodedata
+from pathlib import Path
 
 import pytest
 
 from formfill.binder.fields import FieldInfo, coerce, parse_date
 from formfill.layout.engine import layout_lenient
-from formfill.lexicon import lexicon
+from formfill.lexicon import LANGS, lexicon
 from tests.conftest import WOJEWODA
 
 CORE = {
@@ -79,8 +80,66 @@ def test_reference_values_are_translated_into_the_form_language_names_never():
     assert coerce(sex, "Ж") == ("K", None) and coerce(sex, "male") == ("M", None)
     name = FieldInfo(key="n", field_ids=["n"], kind="comb", label="Nazwisko", max_chars=20)
     value, problem = coerce(name, "Ковальская", concept=lex.match("Nazwisko"), lang="pl")
-    assert value is None and problem.code == "value.needs_latin"  # never transliterated, never drawn
+    assert value is None and problem.code == "value.needs_latin_name"  # never transliterated, never drawn
     assert coerce(name, "Ковальская", concept=lex.match("Nazwisko"), lang="ru") == ("Ковальская", None)
+
+
+def check(label: str, value: str, lang: str = "pl", **field):
+    info = FieldInfo(key="k", field_ids=["k"], kind="text", label=label, **field)
+    value, problem = coerce(info, value, concept=lexicon().match(label), lang=lang)
+    return value, problem and problem.code
+
+
+@pytest.mark.parametrize("label, value, code", [
+    ("Numer telefonu komórkowego / Mobile phone number", "вавававава", "value.needs_phone"),  # the live report
+    ("Numer telefonu komórkowego / Mobile phone number", "abc", "value.needs_phone"),  # Latin, still not a number
+    ("Adres e-mail", "вавава", "value.needs_email"),
+    ("Adres e-mail", "jan.kowalski@", "value.needs_email"),
+    ("Numer PESEL", "8501O112345", "value.needs_digits"),  # letter O for zero
+    ("REGON", "brak danych", "value.needs_digits"),
+    ("Nazwisko", "Ковальская", "value.needs_latin_name"),  # names: the passport hint
+    ("Imię ojca", "Іван", "value.needs_latin_name"),
+    ("Miejscowość", "Київ", "value.needs_latin"),  # any other field: neutral, no word about passports
+    ("Uwagi dodatkowe", "Добрый день", "value.needs_latin"),  # a label no concept knows
+    ("Miejscowość", "Τbilisi Θεσσαλονίκη", "value.needs_latin"),  # Greek, not only Cyrillic
+    ("Miejscowość", "თბილისი", "value.needs_latin"),  # Georgian
+])
+def test_each_kind_of_field_explains_its_own_problem(label, value, code):
+    assert check(label, value) == (None, code)
+
+
+@pytest.mark.parametrize("label, value, expected", [
+    ("Numer telefonu komórkowego", "+48 600 123 456", "+48 600 123 456"),
+    ("Numer telefonu komórkowego", "(22) 621-31-41", "(22) 621-31-41"),
+    ("Telefon / e-mail", "+48 600 123 456", "+48 600 123 456"),  # a shared label takes either
+    ("Numer telefonu komórkowego", "jan@example.com", "jan@example.com"),
+    ("Adres e-mail", "jan.kowalski@example.com.pl", "jan.kowalski@example.com.pl"),
+    ("Numer PESEL", "850101 12345", "85010112345"),  # spaces and dashes dropped, digits kept
+    ("Kod pocztowy", "SW1A 1AA", "SW1A 1AA"),  # foreign postal codes carry letters
+    ("Miejscowość", "Łódź", "Łódź"),
+    ("Nazwisko", "Müller-Straße ª", "Müller-Straße ª"),  # every Latin letter is Latin
+])
+def test_good_values_pass_unchanged_or_tidied(label, value, expected):
+    assert check(label, value) == (expected, None)
+
+
+def test_value_kinds_hold_on_any_form_language_scripts_only_on_latin_forms():
+    assert check("Телефон", "вавава", lang="ru") == (None, "value.needs_phone")
+    assert check("Город", "Минск", lang="ru") == ("Минск", None)
+    assert check("Numer telefonu", "abc", pattern=r"[a-z]+") == ("abc", None), "the field's own pattern decides first"
+
+
+def test_every_message_code_has_a_translation():
+    import re
+    from importlib import resources
+
+    root = resources.files("formfill")
+    codes = {m for path in Path(str(root)).rglob("*.py")
+             for m in re.findall(r'Msg\(\s*"([a-z_]+\.[a-z_.]+)"', path.read_text(encoding="utf-8"))}
+    assert {"value.needs_latin", "value.needs_latin_name", "value.needs_phone"} <= codes
+    for lang in LANGS:
+        keys = json.loads((Path(str(root)) / "ui" / "static" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert {c for c in codes if f"msg.{c}" not in keys} == set(), lang
 
 
 def test_decomposed_unicode_takes_one_cell_per_letter(wojewoda):

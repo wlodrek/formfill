@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from formfill.manifest.compiler import CompiledTemplate
 from formfill.manifest.models import CheckboxField, CombField, CompositeField, MultilineField, RadioField, TextField
 from formfill.manifest.patterns import compile_pattern
-from formfill.lexicon import LANGS, LATIN_LANGS, ConceptMatch, fold, has_cyrillic, lexicon, nfc
+from formfill.lexicon import LANGS, LATIN_LANGS, ConceptMatch, fold, lexicon, nfc, non_latin_letters
 from formfill.messages import Msg
 
 
@@ -208,10 +208,43 @@ def coerce(field: FieldInfo, value: Any, *, concept: ConceptMatch | None = None,
             if regex.fullmatch(variant):
                 return variant, None
         return text, Msg("value.format", f"{text!r} does not match the expected format", value=text)
-    if lang in LATIN_LANGS and has_cyrillic(text):
-        return None, Msg("value.needs_latin", f"{text!r}: this form needs Latin letters (names exactly as in the passport)",
-                         value=text)
+    if concept is not None and (kind := VALUE_KINDS.get(concept.concept)):
+        text, problem = _check_kind(text, kind)
+        if problem:
+            return None, problem
+    if lang in LATIN_LANGS and non_latin_letters(text):
+        if concept is not None and concept.concept in PASSPORT_NAMES:
+            return None, Msg("value.needs_latin_name",
+                             f"{text!r}: this form needs Latin letters (names exactly as in the passport)", value=text)
+        return None, Msg("value.needs_latin", f"{text!r}: this form takes Latin letters only", value=text)
     return text, None
+
+
+# Names go on the form exactly as in the passport: FormFill never transliterates them, the person must.
+PASSPORT_NAMES = {
+    "person.surname", "person.previous_surnames", "person.given_names", "person.patronymic",
+    "person.father_name", "person.mother_name", "person.mother_maiden_name",
+}
+# What a value of these concepts must look like when the field itself has no pattern (the postal code is not
+# here: foreign codes carry letters, 'SW1A 1AA').
+VALUE_KINDS = {"person.phone": "phone", "person.email": "email", "person.pesel": "digits", "person.regon": "digits"}
+_PHONE = re.compile(r"\+?[\d\s()./-]+")
+_EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@.]+")
+_DIGITS = re.compile(r"[\d\s-]+")
+
+
+def _check_kind(text: str, kind: str) -> tuple[str, Msg | None]:
+    """``(value, problem)`` for a phone, e-mail or number written with digits only (spaces and dashes dropped)."""
+    if kind == "digits":
+        if _DIGITS.fullmatch(text) and any(c.isdigit() for c in text):
+            return "".join(c for c in text if c.isdigit()), None
+        return text, Msg("value.needs_digits", f"{text!r}: digits only", value=text)
+    phone = bool(_PHONE.fullmatch(text)) and sum(c.isdigit() for c in text) >= 5
+    if phone or _EMAIL.fullmatch(text):  # 'Telefon / e-mail' labels take either
+        return text, None
+    if kind == "phone":
+        return text, Msg("value.needs_phone", f"{text!r}: write the phone number in digits", value=text)
+    return text, Msg("value.needs_email", f"{text!r}: write an e-mail address", value=text)
 
 
 def _localize(text: str, concept: ConceptMatch, lang: str, field: FieldInfo) -> str:

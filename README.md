@@ -27,7 +27,7 @@ template.pdf + manifest.json + data.json  ──▶  RenderPlan  ──▶  fill
 
 No interactive AcroForm fields are required. Text is appended directly into the original PDF content streams with subsetted TrueType fonts (`DejaVu Sans Bold`, full Latin & Cyrillic diacritics), preserving all underlying vector graphics, rules, annotations, and metadata.
 
-> 🌐 **Use it online at [`formfill.help`](https://formfill.help)** — the whole engine runs inside your browser (WebAssembly): your PDF and your data are never uploaded, and after the first visit it works offline and can be installed as an app. See [In the Browser](#-in-the-browser-formfillhelp).
+> 🌐 **Use it online at [`formfill.help`](https://formfill.help)** — built by a migrant, for migrants: the whole engine runs inside your browser (WebAssembly) so your PDF and passport data are never uploaded, works offline after the first visit, and installs as an app. See [In the Browser](#-in-the-browser-formfillhelp).
 
 ---
 
@@ -52,9 +52,9 @@ No interactive AcroForm fields are required. Text is appended directly into the 
 - **Universal PDF Auto-Detection (`geometry` + `auto`):** Drop any blank digital/vector PDF form. The geometric detector identifies comb cells, split segments (`YYYY / MM / DD`, `XX-XXX`), framed boxes, checkboxes, dotted writing leaders, and numbered lists (`1..10`), caching compiled manifests by `sha256`.
 - **Offline by Default · Private:** Runs 100% locally with zero network calls. Free-form text (`Label: value`), messenger questionnaires, or structured JSON profiles are mapped deterministically offline. Optional Claude API mapping (`ANTHROPIC_API_KEY`) is strictly opt-in.
 - **Multilingual Engine (`pl`, `en`, `uk`, `be`, `de`, `ru`):**
-  - On-the-fly Web UI translation across 6 languages (Polish by default; the browser's language when supported).
+  - On-the-fly Web UI translation across 6 languages — Polish, English, Ukrainian, Belarusian, German, Russian (Polish by default; the browser's language when supported).
   - Semantic field and value matching across languages: spelled-out dates (*"7 сакавіка 1981"*, *"7. März 1981"*, *"7 III 1981"*), gender markers, yes/no values, and country/nationality translations.
-  - **Strict Identity Policy:** Personal names are never auto-transliterated; non-Latin characters in Latin fields are blocked and flagged so exact passport spelling is always preserved.
+  - **Strict Identity Policy:** Personal names are never auto-transliterated; non-Latin characters in Latin fields are blocked and flagged so exact passport spelling is always preserved; phone numbers, e-mail addresses and digit-only IDs (PESEL, REGON) are checked for their shape, each with its own hint.
 - **Reverse PDF Extraction (`harvest`) & Portable JSON Profiles (`profile`):**
   - Extract filled values from previously completed PDFs (AcroForm widgets, FreeText annotations, or drawn text overlays) into a reusable `formfill_profile` JSON file.
   - Apply any saved JSON profile to any other form locally.
@@ -188,7 +188,7 @@ On first launch, each launcher checks for Python 3.10+, creates a local `.venv`,
 │   │   ├── primitives.py       # Vector segments, chars, lines, dotted/underscore leaders
 │   │   ├── detector.py         # Comb cells, split combs, checkboxes, writing lines, numbered lists
 │   │   └── models.py           # DetectedLayout, Candidate, CombSegment
-│   ├── lexicon/                # Multilingual semantic matching (6 languages)
+│   ├── lexicon/                # Multilingual semantic matching (pl, en, uk, be, de, ru)
 │   │   ├── __init__.py         # Concept/value matchers, word-folding, date/gender/country parsers
 │   │   └── data/               # concepts.json, values.json, months.json, countries.json
 │   ├── binder/                 # Mapping user input to template fields
@@ -220,7 +220,7 @@ On first launch, each launcher checks for Python 3.10+, creates a local `.venv`,
 ├── fonts/                      # Bundled DejaVuSans-Bold.ttf + Bitstream Vera license
 ├── tools/                      # build_wojewoda_manifest.py, parity_check.py
 ├── data/                       # Synthetic input_data.json example
-├── tests/                      # Pytest suite (250 tests)
+├── tests/                      # Pytest suite (289 tests)
 ├── FormFill.sh / FormFill.desktop   # Linux launcher & Freedesktop menu entry
 ├── FormFill.command / app.sh        # macOS launcher
 ├── FormFill.bat                     # Windows launcher
@@ -316,6 +316,12 @@ python web/build.py && node web/tests/e2e.mjs   # the browser build, end to end 
 
 ## Why & How This Was Built
 
-Filling out bureaucratic PDF forms manually—especially with strict character grid boxes—is tedious and error-prone, and uploading passports to random cloud websites isn't an option.
+**Built by a migrant, for migrants — and anyone tired of filling out strict official PDF forms by hand.**
+
+Moving to a new country means endless bureaucratic paperwork: residence registrations, invitations, and applications full of narrow comb grid boxes where every letter has to land in the right cell, while handing your passport data over to unknown cloud websites simply isn't an option. **FormFill** solves that problem offline-first — either right inside your browser at [`formfill.help`](https://formfill.help) (zero uploads) or locally on your own computer.
+
+- 🇵🇱 **Polski:** Stworzone przez migranta dla migrantów w Polsce — wypełniaj urzędowe formularze PDF bezpośrednio w przeglądarce (`formfill.help`) lub lokalnie, bez wysyłania dokumentów i danych paszportowych do chmury.
+- 🇧🇾 **Беларуская:** Зроблена мігрантам для мігрантаў — запаўняйце афіцыйныя PDF-бланкі проста ў браўзеры (`formfill.help`) або лакальна, без перадачы пашпартных дадзеных і дакументаў у воблака.
+- 🇺🇦 **Українська:** Створено мігрантом для мігрантів — заповнюйте офіційні PDF-бланки прямо у браузері (`formfill.help`) або локально, без завантаження паспортних даних і документів у хмару.
 
 This project was directed and tested on real forms by a human author inside **Antigravity IDE**, using **Gemini** (product spec, architecture, DevOps) and **Claude** (code architecture and implementation) in a strict test-driven workflow where every glyph coordinate and privacy rule is verified automatically.
