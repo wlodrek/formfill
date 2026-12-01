@@ -211,7 +211,7 @@ def main() -> None:
     from formfill import __version__
 
     (dist / "index.html").write_text(page(f"engine/{version}/", __version__), encoding="utf-8")
-    shutil.copytree(STATIC / "i18n", dist / "i18n")
+    shutil.copytree(STATIC / "i18n", dist / "i18n", ignore=shutil.ignore_patterns(".*"))  # no .DS_Store
     (dist / "static").mkdir()
     for name in ("app.css", "app.js", "i18n.js", "icon.svg", "icon-256.png"):
         shutil.copy2(STATIC / name, dist / "static" / name)
@@ -224,7 +224,7 @@ def main() -> None:
     shutil.copy2(ROOT / "templates" / EXAMPLE / "fixtures" / "synthetic.json", examples / f"{EXAMPLE}.json")
 
     shell = sorted(str(p.relative_to(dist)).replace("\\", "/") for p in dist.rglob("*")
-                   if p.is_file() and not str(p.relative_to(dist)).startswith("engine/"))
+                   if p.is_file() and not str(p.relative_to(dist)).startswith("engine/") and not p.name.startswith("."))
     sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace('"__VERSION__"', json.dumps(f"{__version__}-{version}"))
     sw = sw.replace('"__ENGINE__"', json.dumps(f"engine/{version}/"))

@@ -34,7 +34,8 @@ from formfill.render.base import get_backend
 
 Progress = Callable[[str], None]
 Box = tuple[float, float, float, float]
-DETECTOR_VERSION = 2  # cached manifests built by an older detector are rebuilt (v2: fill-aware, in-line labels)
+DETECTOR_VERSION = 3  # cached manifests built by an older detector are rebuilt (v2: fill-aware, in-line labels;
+# v3: no fields on heading rules and frame borders, printed hints and lettering are not fill-in)
 PREFILLED = "prefilled.json"
 
 

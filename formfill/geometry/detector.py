@@ -12,6 +12,8 @@ Detection rules (all tolerances in points):
 * **Writing lines** – long horizontal strokes (solid or dashed) and runs of '.', '…', '_' that are not
   part of a cell row. The writable box sits on the line and reaches up to the nearest obstacle
   (text, line, cell row), max 14 pt. Lines stacked at a regular 9–24 pt spacing become ``multiline``.
+  Not writing lines: the edges of cell rows, the top edge of a taller frame and both edges of a single
+  box (consent, signature), and a rule under a heading (heavy text on the line's start, >= 40% of it).
 * **Labels** – the nearest text line to the left on the same row (to the right first for checkboxes),
   plus its continuation lines in the same paragraph; otherwise the nearest line just above.
 """
@@ -296,7 +298,9 @@ def _merge_split_combs(cands: list[Candidate], scan: PageScan) -> list[Candidate
 # --------------------------------------------------------------------------- writing lines
 
 
-def _writing_lines(scan: PageScan, horizontals: list[Seg], rows: list[_Row]) -> list[Candidate]:
+def writing_rules(horizontals: list[Seg], verticals: list[Seg], rows: list[_Row]) -> list[Seg]:
+    """Drawn horizontal lines one could write on: long enough, not the edge of a cell row (comb, checkbox,
+    framed box) and not the edge of a larger frame (see :func:`_frame_edges`)."""
     def part_of_row(h: Seg) -> bool:
         return any(
             h.a >= r.xs[0] - 2 and h.b <= r.xs[-1] + 2 and (abs(h.pos - r.y0) <= 1.5 or abs(h.pos - r.y1) <= 1.5)
@@ -304,13 +308,46 @@ def _writing_lines(scan: PageScan, horizontals: list[Seg], rows: list[_Row]) -> 
             for r in rows
         )
 
-    leaders = [(h.a, h.b, h.pos + 0.5) for h in horizontals if h.length >= 36 and not part_of_row(h)]
+    long = [h for h in horizontals if h.length >= 36]
+    edges = _frame_edges(long, verticals)
+    return [h for h in long if not part_of_row(h) and id(h) not in edges]
+
+
+def _frame_edges(horizontals: list[Seg], verticals: list[Seg]) -> set[int]:
+    """Ids of horizontals that border a frame taller than a cell row (a consent box, a signature box).
+
+    Nothing is written on such an edge: text just above a frame's top edge is outside the frame (a heading or
+    a hint), and the bottom edge of a single box is its border, not a line inside it. A line whose side strokes
+    go on past it is a row of a table, the writing line of the row above: kept, as is a table's last line.
+    """
+    def ends(h: Seg) -> list[list[Seg]]:  # the strokes touching each end of the line
+        return [[v for v in verticals if abs(v.pos - x) <= 2 and v.a <= h.pos + 2 and v.b >= h.pos - 2]
+                for x in (h.a, h.b)]
+
+    out: set[int] = set()
+    for h in horizontals:
+        sides = ends(h)
+        if not all(sides):
+            continue
+        y = h.pos
+        if all(any(v.a <= y - 45 for v in vs) and not any(v.b > y + 2 for v in vs) for vs in sides):
+            out.add(id(h))  # top edge: the sides go down only
+        elif all(any(v.b >= y + 45 for v in vs) and not any(v.a < y - 2 for v in vs) for vs in sides):
+            top = min(max(v.b for v in vs) for vs in sides)
+            if not any(y + 2 < o.pos < top - 2 and o.a <= h.a + 2 and o.b >= h.b - 2 for o in horizontals):
+                out.add(id(h))  # bottom edge of a single box (no row lines inside it)
+    return out
+
+
+def _writing_lines(scan: PageScan, horizontals: list[Seg], rows: list[_Row]) -> list[Candidate]:
+    rules = writing_rules(horizontals, _verticals(scan), rows)
+    leaders = [(h.a, h.b, h.pos + 0.5) for h in rules]
     leaders += [(t.x0, t.x1, t.y) for t in stitch_leaders(scan) if t.x1 - t.x0 >= 20]
 
     boxes: list[tuple[float, float, float, float]] = []
-    for x0, x1, y in leaders:
-        x0 = _skip_text_on_line(scan.lines, x0, x1, y)
-        if x1 - x0 < 20:
+    for start, x1, y in leaders:
+        x0 = _skip_text_on_line(scan.lines, start, x1, y)
+        if x1 - x0 < 20 or heading_on_rule(scan.lines, start, x1, y):
             continue
         top = _clearance(scan, horizontals, rows, x0, x1, y)
         height = min(top - y - 0.4, MAX_WRITABLE_H)
@@ -356,6 +393,33 @@ def _skip_text_on_line(lines: list[Line], x0: float, x1: float, y: float) -> flo
         if on_line and ln.box[0] <= x0 + 6 and ln.box[2] > x0 and ln.box[2] < x1 - 20:
             x0 = ln.box[2] + 2
     return x0
+
+
+_HEAVY = re.compile(r"bold|black|heavy|demi|semibold", re.IGNORECASE)
+
+
+def font_family(name: str) -> str:
+    """'ABCDEF+TimesNewRomanPS-BoldMT', 'Times New Roman,Bold' -> 'timesnewroman'; 'Lato-Bold' -> 'lato'."""
+    base = re.split(r"[-,]", name.split("+")[-1])[0].replace(" ", "").lower()
+    return re.sub(r"(ps|mt)+$", "", base) or base
+
+
+def heading_on_rule(lines: list[Line], start: float, x1: float, y: float, family: str | None = None) -> bool:
+    """A rule under a heading ('3. Dane do zameldowania / Details …' + a line to the margin) is not a blank.
+
+    The text sitting on the start of the line is in a heavy font and takes at least 40% of it; a label before
+    a blank ('Nazwisko ______') is short or in the body font. ``family``: the heading must also be in this
+    font family (the printed form's), so bold fill-in text typed on a line is never taken for a heading.
+    """
+    x0 = _skip_text_on_line(lines, start, x1, y)
+    if x0 <= start or (x0 - start) < 0.4 * (x1 - start):
+        return False
+    on_line = [ln for ln in lines if y - 4 <= ln.box[1] <= y + 4 and ln.box[0] <= start + 6 and ln.box[2] > start]
+    first = min(on_line, key=lambda ln: ln.box[0], default=None)
+    if first is None or not first.chars:
+        return False
+    font = first.chars[0].style[0]
+    return bool(_HEAVY.search(font)) and (family is None or font_family(font) == family)
 
 
 def _clearance(scan: PageScan, horizontals: list[Seg], rows: list[_Row], x0: float, x1: float, y: float) -> float:
@@ -446,6 +510,8 @@ def _with_labels(c: Candidate, scan: PageScan, all_cands: list[Candidate]) -> Ca
             lead = [ln for ln in lines if label_line.box[1] + 2 < ln.box[1] <= label_line.box[3] + 14  # may touch
                     and abs(ln.box[0] - label_line.box[0]) <= 40]
             lead = sorted(lead, key=lambda ln: ln.box[1])[:2][::-1]
+            if lead and _ends_sentence(lead[-1].text):
+                lead = []  # '… mark at least one checkbox.' above 'numeru telefonu': another sentence ended there
             # ... unless a field already stands beside those lines: then this row continues that field
             # (the second row of a two-row 'Nazwisko' comb must not become another 'Nazwisko')
             if any(o is not c and o.page == c.page and o.box[1] < ln.box[3] and o.box[3] > ln.box[1]
@@ -502,6 +568,14 @@ def _inline_label(c: Candidate, lines: list[Line], all_cands: list[Candidate], s
             own = f"{lead} … {own}" if lead else own
         return own
     return ""
+
+
+_SENTENCE_END = re.compile(r"[^\W\d_]{4,}[.!?]$")
+
+
+def _ends_sentence(text: str) -> bool:
+    """'… one checkbox.' ends a sentence; 'ul.', 'nr.', 'np.' (short abbreviations) do not."""
+    return bool(_SENTENCE_END.search(_clean(text)))
 
 
 def _clean(text: str) -> str:

@@ -162,3 +162,88 @@ def make_glyph_id_form(path: Path) -> Path:
             doc.xref_set_key(xref, "ToUnicode", "null")
     doc.save(path)
     return path
+
+
+def make_instruction_form(path: Path, fill: dict[str, str] | None = None) -> Path:
+    """A form with the printed furniture of real government forms that is not a field (Załącznik nr 2, EL/ZC/1):
+
+    * headings sitting on rules that run to the margin (title, numbered sections);
+    * an instruction frame with lettering in a font of its own, drawn among the printed content;
+    * italic hints right above framed boxes; a dashed consent box and a signature box (frame borders);
+    * a consent checkbox 'numeru telefonu komórkowego' under a hint that ends a sentence;
+    * a section heading added at the very end of the page content (a later edit), on a rule;
+    * a table with tall rows: its row lines stay writing lines.
+
+    ``fill``: overlay text appended on top, as filling tools do (keys: surname, phone, email).
+    """
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=H)
+    page.insert_font(fontname="dv", fontfile=str(FONT))
+    black = (0, 0, 0)
+
+    def text(x: float, y: float, s: str, size: float = 10, font: str = "helv") -> float:
+        page.insert_text((x, _y(y)), s, fontsize=size, fontname=font)
+        return x + pymupdf.get_text_length(s, fontname=font, fontsize=size)
+
+    def rule(y: float, x0: float = 50, x1: float = 545) -> None:
+        page.draw_line((x0, _y(y)), (x1, _y(y)), color=black, width=0.75)
+
+    def frame(x0: float, y0: float, x1: float, y1: float, dashes: str | None = None) -> None:
+        page.draw_rect(pymupdf.Rect(x0, _y(y1), x1, _y(y0)), color=black, width=0.6, dashes=dashes)
+
+    text(50, 800, "Registration of temporary stay / Zgloszenie pobytu", 14, "hebo")
+    rule(796)
+    text(130, 768, "1.", 10, "hebo")
+    frame(150, 760, 545, 780)
+    text(156, 766, "FILL IN CAPITAL LETTERS / WYPELNIAJ WIELKIMI LITERAMI", 10, "cour")
+    text(150, 744, "Use black or blue ink / Wypelniaj kolorem czarnym lub niebieskim")
+
+    text(50, 722, "1. Details of the person / Dane osoby, ktorej dotyczy zgloszenie", 11, "hebo")
+    rule(718)
+    text(50, 694, "Nazwisko / Surname")
+    frame(150, 688, 545, 706)
+    text(50, 664, "Numer telefonu / Mobile phone number")
+    for i in range(12):
+        frame(240 + i * 16, 658, 256 + i * 16, 676)
+    text(240, 633, "Optional: it helps us to contact you about the registration.", 8, "heit")
+    text(50, 618, "Adres e-mail")
+    frame(150, 612, 545, 630)  # the hint above sits right on this frame's top edge
+    text(150, 592, "Optional, but it helps to contact you; we never share it.", 8, "heit")
+
+    frame(50, 470, 545, 588, dashes="[2 2] 0")  # consent box
+    text(60, 572, "I consent to the transfer of my contact data to the register.")
+    text(60, 556, "If you consent to the transfer of data, mark at least one checkbox.")
+    frame(60, 528, 70, 538)
+    text(74, 530, "numeru telefonu komorkowego")
+    frame(300, 528, 310, 538)
+    text(314, 530, "adresu poczty elektronicznej")
+    text(60, 480, "You can withdraw your consent at any time by writing to the office that keeps it.")
+
+    # a table with tall rows: a label at the top of each row, the answer written on the row's bottom line
+    for y in (430, 400, 370):
+        rule(y)
+    for x in (50, 300, 545):
+        page.draw_line((x, _y(370)), (x, _y(430)), color=black, width=0.75)
+    text(55, 420, "Imie ojca / Father's name")
+    text(305, 420, "Imie matki / Mother's name")
+    text(55, 390, "Miejsce urodzenia / Place of birth")
+    text(305, 390, "Kraj urodzenia / Country of birth")
+
+    text(50, 280, "Wlasnoreczny podpis / Signature")
+    frame(300, 220, 545, 290)  # signature box
+
+    # added at the end of the content, as a later edit: still printed, it shares its text block with the
+    # translation printed right after it
+    end = text(50, 184, "2. Change of residence /", 11, "tibo")
+    text(end + 3, 184, "Zmiana miejsca pobytu stalego, jesli dotyczy")
+    rule(180)
+
+    for key, (x, y) in {"surname": (156, 693), "email": (156, 617)}.items():
+        if fill and fill.get(key):
+            page.insert_text((x, _y(y)), fill[key], fontsize=10, fontname="dv", color=(0.06, 0.22, 0.53))
+    if fill and fill.get("phone"):
+        for i, ch in enumerate(fill["phone"][:12]):
+            page.insert_text((244 + i * 16, _y(663)), ch, fontsize=10, fontname="dv", color=(0.06, 0.22, 0.53))
+    doc.save(path)
+    doc.close()
+    return path

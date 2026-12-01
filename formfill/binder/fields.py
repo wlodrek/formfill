@@ -139,6 +139,8 @@ def form_context(fields: list[FieldInfo], locale: str | None = None) -> FormCont
         m = lex.match(f.label) if f.label else None
         if m is not None and m.value is not None and f.kind != "checkbox":
             m = None  # 'Kobieta' as a checkbox label means sex=female; on a text field it means nothing
+        elif m is not None and m.value is None and f.kind == "checkbox" and m.concept != "form.office_use":
+            m = None  # a box ticked for 'numeru telefonu' (consent to share it) holds no phone number
         if m is not None:
             concepts[f.key] = m
     lang = (locale or "").split("-")[0].lower()

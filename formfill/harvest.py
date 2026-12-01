@@ -6,7 +6,8 @@ Three kinds of filled-in data are understood, all offline:
 * **Text annotations** – "Add text" in Preview / Acrobat (FreeText annotations), not flattened.
 * **Text drawn on the page** – overlays from filling tools (including this one) or flattened forms.
   Filled-in text is told from the printed form by *style*: a (font, colour) combination whose glyphs
-  sit mostly inside fields (comb cells, frames, writing lines) is fill-in text. The form is then
+  sit mostly inside fields (comb cells, frames, writing lines) is fill-in text; a style seen in one field
+  only must also be drawn after the printed form (an instruction frame's own lettering is not). The form is then
   re-detected with that text removed, so labels come from the printed form only, and each field's
   value is read from the fill-in glyphs inside it.
 
@@ -30,7 +31,8 @@ import pymupdf
 
 from formfill.binder.fields import FieldInfo
 from formfill.geometry.detector import (
-    _cell_rows, _clean, _detect_page, _with_labels, assemble_layout, stitch_leaders,
+    _cell_rows, _clean, _detect_page, _with_labels, assemble_layout, font_family, heading_on_rule, stitch_leaders,
+    writing_rules,
 )
 from formfill.geometry.encoding import repair_text_encoding
 from formfill.geometry.models import Candidate, DetectedLayout
@@ -212,6 +214,10 @@ def _fill_styles(scans: list[PageScan], furniture: set[tuple[str, int]]) -> set[
 
     Counted over the whole document. The most frequent style is the printed form and never fill-in;
     areas that contain printed glyphs (instruction boxes, table headers) are not evidence.
+
+    A style found inside one area only is fill-in just when it is drawn after the printed form: filling tools
+    add their text on top of the page, while a form's own decorative lettering in a frame ('WYPEŁNIAJ
+    WIELKIMI LITERAMI' in a font of its own) comes in the middle of the printed content.
     """
     total: Counter[tuple[str, int]] = Counter()
     for scan in scans:
@@ -222,22 +228,44 @@ def _fill_styles(scans: list[PageScan], furniture: set[tuple[str, int]]) -> set[
         return set()
     printed = total.most_common(1)[0][0]
     inside: Counter[tuple[str, int]] = Counter()
+    places: dict[tuple[str, int], set[frozenset[int]]] = {}  # the distinct groups of glyphs a style was found in
+    # per group: drawn after the printed form?, and the styles sharing its text blocks
+    order: dict[tuple[str, int], list[tuple[bool, set[tuple[str, int]]]]] = {}
     for scan in scans:
         chars = [c for ln in scan.lines if _line_key(ln) not in furniture for c in ln.chars if c.upright and c.c.strip()]
+        block_of = {id(c): ln.block for ln in scan.lines for c in ln.chars}
+        block_styles: dict[int, set[tuple[str, int]]] = {}
+        for ln in scan.lines:
+            block_styles.setdefault(ln.block, set()).update(c.style for c in ln.chars if c.c.strip())
+        last_printed = max((b for b, styles in block_styles.items() if printed in styles), default=-1)
+        counted: set[int] = set()
         for area in _areas(scan, printed):
             here = [c for c in chars if _contains(area, c)]
             if here and all(c.style != printed for c in here):
-                inside.update(c.style for c in here)
-    return {s for s, n in inside.items() if n >= 2 and n / total[s] >= FILL_SHARE}
+                inside.update(c.style for c in here if id(c) not in counted)  # nested frames count once
+                counted.update(id(c) for c in here)
+                for style in {c.style for c in here}:
+                    blocks = {block_of[id(c)] for c in here if c.style == style}
+                    places.setdefault(style, set()).add(frozenset(id(c) for c in here if c.style == style))
+                    order.setdefault(style, []).append(
+                        (min(blocks) > last_printed, set().union(*(block_styles[b] for b in blocks))))
+    candidates = {s for s, n in inside.items() if n >= 2 and n / total[s] >= FILL_SHARE}
+    # drawn after the printed form, in text blocks of fill-in candidates only (a heading added at the end of the
+    # page still shares its block with the printed words around it)
+    appended = {s for s in candidates if all(after and company <= candidates for after, company in order[s])}
+    return {s for s in candidates if len(places[s]) >= 2 or s in appended}
 
 
 def _areas(scan: PageScan, printed: tuple[str, int] | None = None) -> list[Box]:
     verticals = [s for s in scan.segments if s.vertical]
     horizontals = [s for s in scan.segments if not s.vertical]
-    areas: list[Box] = []
-    for row in _cell_rows(verticals, horizontals):
-        areas += [(a, row.y0, b, row.y1) for a, b in zip(row.xs, row.xs[1:])]
-    areas += [(h.a, h.pos - 1, h.b, h.pos + LEADER_BAND) for h in horizontals if h.length >= 36]
+    rows = _cell_rows(verticals, horizontals)
+    areas: list[Box] = [(a, row.y0, b, row.y1) for row in rows for a, b in zip(row.xs, row.xs[1:])]
+    # writing lines only: the band above a frame's or a comb's top edge holds its heading or hint, not a value,
+    # and so does a rule under a heading set in the bold of the form's own typeface
+    family = font_family(printed[0]) if printed else None
+    areas += [(h.a, h.pos - 1, h.b, h.pos + LEADER_BAND) for h in writing_rules(horizontals, verticals, rows)
+              if not heading_on_rule(scan.lines, h.a, h.b, h.pos + 0.5, family)]
     # dotted lines cut around typed words count whole: only printed glyphs keep two pieces apart
     pieces = stitch_leaders(scan, blocks=lambda c: printed is None or c.style == printed)
     areas += [(t.x0, t.y - 1, t.x1, t.y + LEADER_BAND) for t in pieces]

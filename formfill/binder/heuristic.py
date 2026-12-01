@@ -28,6 +28,9 @@ STOPWORDS = {
 }
 _NUMBERING = re.compile(r"^\s*(?:[ivxlcdm]+|\d+|[a-z])\s*[.)]\s*", re.IGNORECASE)
 _LINE = re.compile(r"^\s*(?:[-*•·]\s*)?(?:\[[xх✓✔ ]?\]\s*)?(?P<key>[^:=\t]+?)\s*(?::|=|\t| - | — | – )\s*(?P<value>.*)$")
+# a label printed with a dash in it ('Miejscowość - dzielnica: GDAŃSK'): the colon separates, unless what stands
+# before it is not a label ('Godzina - 10:30')
+_COLON_LINE = re.compile(r"^\s*(?:[-*•·]\s*)?(?:\[[xх✓✔ ]?\]\s*)?(?P<key>[^:=\t\d]+?)\s*(?::|=|\t)\s*(?P<value>.*)$")
 _LIST_ITEM = re.compile(r"^\s*(?:\d{1,2}\s*[.)]|[-*•·])\s*(?P<value>\S.*)$")
 _CHECKED = re.compile(r"^\s*(?:[-*•·]\s*)?(?:\[[xх✓✔]\]|☑|☒|✓|✔)\s*(?P<key>.+)$", re.IGNORECASE)
 MIN_SCORE = 0.5
@@ -212,7 +215,7 @@ def parse_items(text: str) -> list[tuple[str, Any]]:
         header, listed = None, False
         if m := _CHECKED.match(raw):
             items.append((m["key"].strip(), True))
-        elif m := _LINE.match(raw):
+        elif m := _COLON_LINE.match(raw) or _LINE.match(raw):
             if m["value"].strip():
                 items.append((m["key"].strip(), m["value"].strip()))
             else:
