@@ -8,10 +8,13 @@ rectangles, dashed strokes, runs of '.' or '_' characters). Everything is normal
 from __future__ import annotations
 
 import statistics
+import unicodedata
 
 from dataclasses import dataclass, field
 
 import pymupdf
+
+from formfill.geometry.encoding import READ_FLAGS
 
 THIN = 1.6  # a filled rectangle thinner than this is a drawn line, pt
 # '«' is an ellipsis glyph whose code got remapped: macOS (Quartz) re-saves such PDFs with '…' read as '«'.
@@ -169,7 +172,8 @@ def _text(page: pymupdf.Page, to_pdf: pymupdf.Matrix) -> tuple[list[Line], list[
     lines: list[Line] = []
     chars: list[Char] = []
     leaders: list[Leader] = []
-    for bi, block in enumerate(page.get_text("rawdict")["blocks"]):
+    # READ_FLAGS: an unidentified glyph reads U+FFFD, never its glyph id ('Details' must not become '\tetails')
+    for bi, block in enumerate(page.get_text("rawdict", flags=READ_FLAGS)["blocks"]):
         for raw_line in block.get("lines", []):
             upright = abs(raw_line.get("dir", (1, 0))[1]) < 0.05
             line_chars: list[Char] = []
@@ -179,6 +183,9 @@ def _text(page: pymupdf.Page, to_pdf: pymupdf.Matrix) -> tuple[list[Line], list[
                 baseline = (pymupdf.Point(span["origin"]) * to_pdf).y
                 run: list[Char] = []
                 for c in span["chars"]:
+                    if unicodedata.category(c["c"][:1] or " ") == "Cc":  # \x00, \x03 ... from broken fonts
+                        spaced = True
+                        continue
                     box = pymupdf.Rect(c["bbox"]) * to_pdf
                     box.normalize()
                     ch = Char(c["c"], (box.x0, box.y0, box.x1, box.y1), (span["font"], span["color"]), upright)

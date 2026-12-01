@@ -7,6 +7,7 @@ from pathlib import Path
 import pymupdf
 
 H = 842.0
+FONT = Path(__file__).resolve().parents[1] / "fonts" / "DejaVuSans-Bold.ttf"
 
 
 def _y(y_pdf: float) -> float:
@@ -77,4 +78,87 @@ def make_generic_form(path: Path) -> Path:
 
     doc.save(path)
     doc.close()
+    return path
+
+
+def make_glyph_id_form(path: Path) -> Path:
+    """A PDF whose heading font says nothing about its characters, like Adobe Illustrator exports of public forms:
+    Type0 / Identity-H over a TrueType subset in the Macintosh standard glyph order, no ToUnicode, no cmap, no post.
+    MuPDF reads 'Zgłoszenie' as '=J…' (glyph ids). 'ł', 'Ł', 'ß', 'Ø', 'ę', the fi/ffi ligatures and the en dash are
+    single glyphs outside the ASCII range; 'ś' (s + acute) and 'ą' (a + ogonek) are composites. Below, in a normal
+    font, the form also prints 'zgłoszenie' - readable context."""
+    import io
+
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    from fontTools.ttLib.standardGlyphOrder import standardGlyphOrder
+    from fontTools.ttLib.tables._g_l_y_f import Glyph
+
+    heading = ["Zgłoszenie pobytu", "Wpisz, jeśli trzeba", "Straße Ølqz", "WYPEŁNIAJ się ząb", "\ufb01rst name, o\ufb03cial",
+               "City \u2013 district"]
+    font = TTFont(FONT)
+    options = subset.Options()
+    options.glyph_names = True
+    options.layout_features = []
+    options.notdef_outline = True
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes={ord(c) for line in heading for c in line})
+    subsetter.subset(font)
+    glyf, hmtx = font["glyf"], font["hmtx"]
+    used = font.getGlyphOrder()
+    order = list(standardGlyphOrder[:98])  # the ASCII glyphs at their Macintosh positions, the unused ones empty
+    order += [name for name in used if name not in order]
+    for name in order:
+        if name not in glyf.glyphs:
+            glyf.glyphs[name] = Glyph()
+            hmtx.metrics[name] = (0, 0)
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+    glyphs = font.getGlyphSet()
+    pen = TTGlyphPen(glyphs)
+    glyphs["eogonek"].draw(pen)  # 'ę' as one drawing, not 'e' + ogonek: only the word 'się' can name it
+    glyf["eogonek"] = pen.glyph()
+    for name in used:  # a different cut of the typeface: no outline equals the readable DejaVu's
+        g = glyf[name]  # (decompiled on access)
+        if g.numberOfContours > 0:
+            g.coordinates.translate((1, 0))
+    for table in ("GSUB", "GPOS", "GDEF", "kern", "hdmx", "LTSH", "VDMX"):
+        if table in font:
+            del font[table]
+    font.setGlyphOrder(order)
+    glyf.glyphOrder = order
+    buf = io.BytesIO()
+    font.save(buf)
+    mac_font = buf.getvalue()
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=H)
+    page.insert_font(fontname="mac", fontbuffer=mac_font)
+    page.insert_font(fontname="dv", fontfile=str(FONT))
+    for i, line in enumerate(heading):
+        page.insert_text((50, _y(790 - 36 * i)), line, fontsize=16 - i, fontname="mac")
+    page.insert_text((50, _y(520)), "Dane do zgłoszenie: Nazwisko", fontsize=10, fontname="dv")
+    page.draw_line((200, _y(480)), (450, _y(480)), width=0.6)
+    page.insert_text((50, _y(482)), "Nazwisko", fontsize=10, fontname="dv")
+
+    for xref, *_rest in page.get_fonts(full=True):  # now take the font's character knowledge away
+        if "mac" in doc.xref_get_key(xref, "BaseFont")[1].lower() or doc.xref_get_key(xref, "ToUnicode")[0] == "xref":
+            desc = doc.xref_get_key(xref, "DescendantFonts")[1]
+            desc_xref = int(desc.strip("[] ").split()[0]) if desc.strip("[] ") else 0
+            fd = doc.xref_get_key(desc_xref, "FontDescriptor")[1]
+            ff = doc.xref_get_key(int(fd.split()[0]), "FontFile2")[1] if fd != "null" else "null"
+            if ff == "null":
+                continue
+            ff_xref = int(ff.split()[0])
+            program = TTFont(io.BytesIO(doc.xref_stream(ff_xref)))
+            if len(program.getGlyphOrder()) > 300:
+                continue  # the readable DejaVu font (thousands of glyphs): keep it as it is
+            for table in ("cmap", "post"):
+                if table in program:
+                    del program[table]
+            out = io.BytesIO()
+            program.save(out)
+            doc.update_stream(ff_xref, out.getvalue())
+            doc.xref_set_key(xref, "ToUnicode", "null")
+    doc.save(path)
     return path

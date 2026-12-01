@@ -223,9 +223,14 @@ def _result_json(job: Job, pdf_path: Path, fields: list[dict[str, Any]], pages: 
     }
 
 
+def download_name(title: str, suffix: str) -> str:
+    """File name for a download, derived from the form title (Unicode kept, anything else becomes ``_``)."""
+    return (re.sub(r"[^\w.-]+", "_", title)[:60].strip("_") or "form") + suffix
+
+
 def _filename(title: str, suffix: str) -> str:
     """``Content-Disposition`` value with an ASCII fallback and the UTF-8 name (RFC 6266)."""
-    raw_name = re.sub(r"[^\w.-]+", "_", title)[:60].strip("_") or "form"
+    raw_name = download_name(title, "")
     ascii_name = re.sub(r"[^a-zA-Z0-9_.-]+", "_", unicodedata.normalize("NFKD", raw_name).encode("ascii", "ignore")
                         .decode("ascii")).strip("_") or "form"
     return f'attachment; filename="{ascii_name}{suffix}"; filename*=UTF-8\'\'{quote(raw_name + suffix)}'
@@ -269,8 +274,10 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
                 return self._send(HTTPStatus.OK, index, "text/html; charset=utf-8")
             if path == "/api/status":
                 return self._json(HTTPStatus.OK, app.status())
-            if path == "/static/i18n.js":
-                return self._send(HTTPStatus.OK, static("i18n.js"), "text/javascript; charset=utf-8")
+            if path in ("/static/i18n.js", "/static/app.js"):
+                return self._send(HTTPStatus.OK, static(path.rsplit("/", 1)[1]), "text/javascript; charset=utf-8")
+            if path == "/static/app.css":
+                return self._send(HTTPStatus.OK, static("app.css"), "text/css; charset=utf-8")
             if path in ("/static/icon.svg", "/favicon.ico"):
                 return self._send(HTTPStatus.OK, static("icon.svg"), "image/svg+xml")
             if path == "/static/icon-256.png":

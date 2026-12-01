@@ -60,7 +60,11 @@ class TemplateRegistry:
 
     def font_for(self, manifest_dir: Path) -> str:
         """Font path relative to a manifest directory."""
-        return Path(os.path.relpath(home() / "fonts" / "DejaVuSans-Bold.ttf", manifest_dir)).as_posix()  # portable
+        font = home() / "fonts" / "DejaVuSans-Bold.ttf"
+        try:  # both sides resolved: a symlinked folder (macOS /var -> /private/var) would point the path astray
+            return Path(os.path.relpath(font, manifest_dir.resolve())).as_posix()
+        except ValueError:  # Windows: the cache and FormFill on different drives (C: / D:) - no relative path exists
+            return font.as_posix()
 
 
 def _sha_of(manifest: Path) -> str | None:

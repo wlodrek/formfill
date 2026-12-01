@@ -27,6 +27,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 dist/
+web/.cache/
 build/
 
 # OS and editor temporary files

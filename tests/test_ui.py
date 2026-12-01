@@ -33,6 +33,14 @@ def server(tmp_path):
 _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
+def ui_source() -> str:
+    """The page as the browser gets it: markup + styles + script (split into files for a strict CSP)."""
+    from importlib import resources
+
+    static = resources.files("formfill.ui").joinpath("static")
+    return "\n".join(static.joinpath(n).read_text(encoding="utf-8") for n in ("index.html", "app.css", "app.js"))
+
+
 def call(url, payload=None, headers=None):
     data = None if payload is None else json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **(headers or {})})
@@ -101,7 +109,7 @@ def test_freeze_panes_keep_download_and_apply_on_screen():
     import re
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     css = lambda sel: re.search(r"\n\s*" + re.escape(sel) + r"\s*\{([^}]*)\}", html).group(1)  # noqa: E731
     summary, side, fields = css(".summary"), css(".side"), css(".fields")
     assert "position: sticky" in summary and "top: var(--hdr)" in summary and "z-index: 20" in summary
@@ -144,6 +152,7 @@ def test_i18n_assets_are_served_and_complete(server):
         dicts[lang] = json.loads(body)
     assert all(set(d) == set(dicts["en"]) for d in dicts.values()), "every language has every key"
     status, _, html = call(server + "/")
+    html += call(server + "/static/app.js")[2]
     used = set(re.findall(r'data-i18n(?:-placeholder|-title|-aria)?="([^"]+)"', html.decode()))
     prefixes = {k.split(".")[0] for k in dicts["en"]} - {"msg"}
     used |= {k for k in re.findall(r'"([a-z_]+\.[a-z_]+)"', html.decode()) if k.split(".")[0] in prefixes}
@@ -155,7 +164,7 @@ def test_drop_zone_keeps_the_file_and_offline_hides_cloud_switches():
     """Sprint 4.1: I18N.apply() must not reset the chosen file; offline there are no (disabled) cloud checkboxes."""
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     fname = re.search(r"<[^>]*\bid=\"fname\"[^>]*>", html).group(0)
     assert "data-i18n" not in fname, "the translator would overwrite the file name"
     assert re.search(r'id="drop".*?class="drop-empty".*?data-i18n="drop.prompt".*?class="drop-file hidden"', html, re.S)
@@ -223,14 +232,14 @@ def test_a_scan_gets_a_translatable_banner_not_an_empty_result(server, tmp_path)
     for route in ("/api/fill", "/api/harvest"):
         status, _, body = call(server + route, {"pdf": scan, "text": "Nazwisko: Nowak"})
         assert status == 422 and json.loads(body)["code"] == "form.scanned"
-    html = call(server + "/")[2].decode()
+    html = (call(server + "/")[2] + call(server + "/static/app.js")[2]).decode()
     assert 'id="notice"' in html and "/^form\\./.test(" in html, "form.* errors become the banner"
 
 
 def test_multiline_fields_get_one_input_per_line_without_numbers():
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     assert 'f.kind === "multiline" && Array.isArray(f.lines)' in html and 'input.className = "line"' in html
     assert 'inputs.map(i => i.value).join("\\n")' in html, "the lines are sent back as one value with line breaks"
     assert "input.dataset.line = k" in html and "placeholder" not in html.split('input.className = "line"')[1][:40]
@@ -240,7 +249,7 @@ def test_a_dropped_pdf_opens_at_once_and_only_locally():
     """Sprint 4.7: picking a file runs fill / harvest straight away; the automatic run never uses the cloud."""
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     assert "setFile(file, reader.result); status(null); autoRun();" in html
     assert 'const cloud = !auto && $("cloud").checked;' in html, "an automatic preview never sends data to Claude"
     assert 'refresh: !auto && $("refresh").checked' in html, "nor throws the cache away"
@@ -255,7 +264,7 @@ def test_a_dropped_pdf_opens_at_once_and_only_locally():
 def test_numbered_choices_show_their_key_under_the_field():
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     assert "f.limits && f.limits.numbered" in html and 'hint.className = "choice-hint"' in html
     assert "`${i + 1} = ${o.replace(/_/g, \" \")}`" in html, "'1 = osoba fizyczna · 2 = osoba prawna'"
 
@@ -265,7 +274,7 @@ def test_closing_the_tab_asks_only_when_there_is_unsaved_work():
     or typed edits not applied; never for a form just opened, a partly filled PDF, a scan or a saved version."""
     from importlib import resources
 
-    html = resources.files("formfill.ui").joinpath("static/index.html").read_text(encoding="utf-8")
+    html = ui_source()
     assert 'worth = r.kind === "harvest" ? r.fields.some(f => f.edited) : r.filled > 0;' in html
     assert "const unsaved = () => pending.size > 0 || (worth && savedVersion !== version);" in html
     assert '$("r-download").addEventListener("click", markSaved);' in html
@@ -273,3 +282,16 @@ def test_closing_the_tab_asks_only_when_there_is_unsaved_work():
     assert 'window.addEventListener("beforeunload"' in html and "e.preventDefault();" in html
     assert html.count("track(r); show(r);") == 3, "every new result from the server (fill, harvest, apply) is tracked"
     assert "worth = false;" in html, "a scan banner replaces the result: nothing left to lose"
+
+
+def test_language_menu_order_and_polish_default():
+    """PO: Polish first and the default, then English, Ukrainian, the others, Russian last."""
+    from importlib import resources
+
+    static = resources.files("formfill.ui").joinpath("static")
+    html = static.joinpath("index.html").read_text(encoding="utf-8")
+    js = static.joinpath("i18n.js").read_text(encoding="utf-8")
+    menu = re.findall(r'<option value="([a-z]{2})">', re.search(r'<select class="lang".*?</select>', html, re.S).group(0))
+    assert menu == ["pl", "en", "uk", "be", "de", "ru"]
+    assert 'const SUPPORTED = ["pl", "en", "uk", "be", "de", "ru"];' in js and 'const DEFAULT = "pl";' in js
+    assert "return DEFAULT;" in js and "code = DEFAULT;" in js, "unknown or unsupported languages fall back to Polish"

@@ -1,0 +1,248 @@
+"""Build the static FormFill site (formfill.help): the UI plus the engine running in the browser (Pyodide).
+
+    python web/build.py                 -> web/dist/ (upload as is to any static host)
+    python web/build.py --update-pins   re-pin web/engine.lock.json after changing the Pyodide version there
+
+Nothing here runs on the server: the host only serves files. Layout of web/dist:
+
+    index.html, static/, i18n/          the same UI as `formfill ui` (formfill/ui/static), in web mode
+    sw.js, manifest.webmanifest         offline use and "install as an app"
+    examples/                           the "Try an example" form and its synthetic data
+    engine/<version>/                   Pyodide + PyMuPDF + pydantic + fontTools + FormFill + fonts/templates;
+                                        the folder name is a content hash, so the host can cache it forever
+
+Every downloaded file is checked against web/engine.lock.json (Pyodide core) or Pyodide's own lock file (wheels).
+Wheels are repacked for the browser (web/repack.py): sources -> .pyc, zips stored so brotli/gzip can compress them.
+Next to every file a .br (if brotli is installed) and a .gz twin are written for hosts that serve them precompressed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parent
+ROOT = WEB.parent
+STATIC = ROOT / "formfill" / "ui" / "static"
+PINS = WEB / "engine.lock.json"
+CORE = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
+EXAMPLE = "pl.wojewoda.zaproszenie"
+
+sys.path.insert(0, str(WEB))
+from repack import repack  # noqa: E402
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def download(url: str, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(target.suffix + ".part")
+    with urllib.request.urlopen(url, timeout=120) as resp, open(tmp, "wb") as out:  # noqa: S310 (pinned https URL)
+        shutil.copyfileobj(resp, out)
+    tmp.replace(target)
+
+
+def fetch_engine(pins: dict, cache: Path, update: bool) -> tuple[Path, list[str]]:
+    """Pyodide core + the wheels FormFill needs, verified. Returns (folder, wheel file names)."""
+    folder = cache / f"pyodide-{pins['pyodide']}"
+    for name in CORE:
+        path = folder / name
+        if not path.is_file():
+            print(f"  download {name}")
+            download(pins["cdn"] + name, path)
+        if update:
+            pins["files"][name] = sha256(path)
+        elif sha256(path) != pins["files"].get(name):
+            sys.exit(f"{name}: sha256 differs from web/engine.lock.json (corrupt download or a changed release)")
+    lock = json.loads((folder / "pyodide-lock.json").read_text(encoding="utf-8"))
+    norm = lambda n: n.lower().replace("_", "-")  # noqa: E731
+    todo, seen, wheels = [norm(n) for n in pins["packages"]], set(), []
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        pkg = lock["packages"][name]
+        wheels.append(pkg["file_name"])
+        todo += [norm(d) for d in pkg["depends"]]
+        path = folder / pkg["file_name"]
+        if not path.is_file():
+            print(f"  download {pkg['file_name']}")
+            download(pins["cdn"] + pkg["file_name"], path)
+        if sha256(path) != pkg["sha256"]:
+            sys.exit(f"{pkg['file_name']}: sha256 differs from pyodide-lock.json")
+    return folder, sorted(wheels)
+
+
+def build_formfill_wheel(out: Path) -> Path:
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "--disable-pip-version-check",
+                        "-w", tmp, str(ROOT)], check=True)
+        shutil.rmtree(ROOT / "build", ignore_errors=True)
+        wheel = next(Path(tmp).glob("formfill-*.whl"))
+        return Path(shutil.copy2(wheel, out / wheel.name))
+
+
+def build_data(out: Path) -> Path:
+    """Fonts and curated templates, unpacked at /ff (FORMFILL_HOME) inside the browser."""
+    path = out / "data.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+        for f in sorted((ROOT / "fonts").glob("*")):
+            z.write(f, f"fonts/{f.name}")
+        for manifest in sorted((ROOT / "templates").glob("*/manifest.json")):
+            if manifest.parent.name == "cache":
+                continue
+            for f in ("manifest.json", "template.pdf"):
+                z.write(manifest.parent / f, f"templates/{manifest.parent.name}/{f}")
+    return path
+
+
+def version_of(files: list[Path]) -> str:
+    h = hashlib.sha256()
+    for f in sorted(files, key=lambda p: p.name):
+        h.update(f.name.encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()[:12]
+
+
+def page(engine_dir: str, version: str) -> str:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    head = (f'<meta name="formfill-engine" content="{engine_dir}">\n'
+            f'<meta name="formfill-version" content="{version}">\n'
+            f'<meta name="formfill-example" content="examples/{EXAMPLE}">\n'
+            '<meta name="description" content="Fill in PDF forms from your data, or extract the data of a filled one. '
+            'Runs entirely in your browser: nothing is uploaded.">\n'
+            '<meta name="theme-color" content="#0f3786">\n'
+            '<link rel="manifest" href="manifest.webmanifest">\n')
+    replacements = [
+        ('<html lang="en">', '<html lang="en" data-mode="web">'),
+        ('<link rel="stylesheet" href="static/app.css">', head + '<link rel="stylesheet" href="static/app.css">'),
+        ('<script src="static/app.js"></script>', '<script src="static/engine.js"></script>\n<script src="static/app.js"></script>'),
+    ]
+    for old, new in replacements:
+        if old not in html:
+            sys.exit(f"index.html changed: cannot find {old!r}")
+        html = html.replace(old, new, 1)
+    return html
+
+
+def icons(svg: Path, out: Path) -> None:
+    """PNG icons for "install as an app" (Chrome wants 192 and 512 px), rendered from the SVG by PyMuPDF."""
+    import pymupdf
+
+    with pymupdf.open(svg) as doc:
+        page = doc[0]
+        for px in (192, 512):
+            zoom = px / page.rect.width
+            page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=True).save(out / f"icon-{px}.png")
+
+
+def compress(dist: Path) -> None:
+    try:
+        import brotli  # type: ignore[import-not-found]
+    except ImportError:
+        brotli = None
+    cli = shutil.which("brotli")
+    for f in sorted(p for p in dist.rglob("*") if p.is_file() and p.suffix not in (".br", ".gz")):
+        data = f.read_bytes()
+        gz = gzip.compress(data, compresslevel=9, mtime=0)
+        if len(gz) < len(data) * 0.95:
+            f.with_name(f.name + ".gz").write_bytes(gz)
+        if brotli is not None:
+            br = brotli.compress(data, quality=11)
+            if len(br) < len(data) * 0.95:
+                f.with_name(f.name + ".br").write_bytes(br)
+        elif cli:
+            subprocess.run([cli, "-q", "11", "-f", "-k", str(f)], check=True)
+            br = f.with_name(f.name + ".br")
+            if br.stat().st_size >= len(data) * 0.95:
+                br.unlink()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--out", type=Path, default=WEB / "dist")
+    ap.add_argument("--cache", type=Path, default=WEB / ".cache")
+    ap.add_argument("--update-pins", action="store_true")
+    ap.add_argument("--no-compress", action="store_true")
+    args = ap.parse_args()
+
+    pins = json.loads(PINS.read_text(encoding="utf-8"))
+    print(f"Pyodide {pins['pyodide']}:")
+    folder, wheels = fetch_engine(pins, args.cache, args.update_pins)
+    if args.update_pins:
+        PINS.write_text(json.dumps(pins, indent=2) + "\n", encoding="utf-8")
+        print("  pins updated")
+
+    dist = args.out
+    shutil.rmtree(dist, ignore_errors=True)
+    staging = dist / "engine" / "_staging"
+    staging.mkdir(parents=True)
+    for name in CORE + wheels:
+        shutil.copy2(folder / name, staging / name)
+    own = build_formfill_wheel(staging)
+    data = build_data(staging)
+    print("repacking wheels (.pyc, stored zips):")
+    repack(staging / "pyodide-lock.json", [staging / w for w in wheels] + [own], keep_source=("fonttools",))
+    shutil.copy2(WEB / "src" / "worker.js", staging / "worker.js")
+
+    core_bytes = sum((staging / n).stat().st_size for n in CORE)
+    prefetch = [{"name": n, "size": (staging / n).stat().st_size} for n in wheels + [own.name, data.name]]
+    files = {
+        "packages": pins["packages"], "formfill": own.name, "data": data.name, "core_bytes": core_bytes,
+        "prefetch": prefetch, "total": core_bytes + sum(p["size"] for p in prefetch),
+    }
+    (staging / "files.json").write_text(json.dumps(files, indent=1) + "\n", encoding="utf-8")
+    version = version_of([p for p in staging.iterdir() if p.is_file()])
+    engine = dist / "engine" / version
+    staging.rename(engine)
+
+    from formfill import __version__
+
+    (dist / "index.html").write_text(page(f"engine/{version}/", __version__), encoding="utf-8")
+    shutil.copytree(STATIC / "i18n", dist / "i18n")
+    (dist / "static").mkdir()
+    for name in ("app.css", "app.js", "i18n.js", "icon.svg", "icon-256.png"):
+        shutil.copy2(STATIC / name, dist / "static" / name)
+    shutil.copy2(WEB / "src" / "engine.js", dist / "static" / "engine.js")
+    icons(STATIC / "icon.svg", dist / "static")
+    shutil.copy2(WEB / "src" / "manifest.webmanifest", dist / "manifest.webmanifest")
+    examples = dist / "examples"
+    examples.mkdir()
+    shutil.copy2(ROOT / "templates" / EXAMPLE / "template.pdf", examples / f"{EXAMPLE}.pdf")
+    shutil.copy2(ROOT / "templates" / EXAMPLE / "fixtures" / "synthetic.json", examples / f"{EXAMPLE}.json")
+
+    shell = sorted(str(p.relative_to(dist)).replace("\\", "/") for p in dist.rglob("*")
+                   if p.is_file() and not str(p.relative_to(dist)).startswith("engine/"))
+    sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
+    sw = sw.replace('"__VERSION__"', json.dumps(f"{__version__}-{version}"))
+    sw = sw.replace('"__ENGINE__"', json.dumps(f"engine/{version}/"))
+    sw = sw.replace("[/*__SHELL__*/]", json.dumps(["./"] + [s for s in shell if s != "index.html"]))
+    sw = sw.replace("[/*__ENGINE_FILES__*/]", json.dumps(sorted(p.name for p in engine.iterdir())))
+    if re.search(r"__[A-Z_]+__", sw):
+        sys.exit("sw.js: a placeholder was not filled")
+    (dist / "sw.js").write_text(sw, encoding="utf-8")
+
+    if not args.no_compress:
+        compress(dist)
+    raw = sum(p.stat().st_size for p in engine.iterdir() if p.suffix not in (".br", ".gz"))
+    wire = sum(
+        min((q.stat().st_size for q in (p, p.with_name(p.name + ".br"), p.with_name(p.name + ".gz")) if q.exists()))
+        for p in engine.iterdir() if p.suffix not in (".br", ".gz"))
+    print(f"web/dist ready: engine/{version}/ {raw / 1e6:.1f} MB ({wire / 1e6:.1f} MB compressed), "
+          f"{len(shell)} site files")
+
+
+if __name__ == "__main__":
+    main()

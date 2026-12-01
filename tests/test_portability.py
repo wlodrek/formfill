@@ -21,7 +21,7 @@ def test_windows_launcher_is_crlf_and_self_installing():
 def test_package_text_io_always_names_an_encoding():
     """Windows defaults to a legacy code page; every text read/write must say UTF-8."""
     offenders = []
-    for path in (ROOT / "formfill").rglob("*.py"):
+    for path in [*(ROOT / "formfill").rglob("*.py"), *(ROOT / "web").glob("*.py")]:
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"\.(read_text|write_text)\(", line) and "encoding" not in line:
                 offenders.append(f"{path.relative_to(ROOT)}:{n}")
@@ -34,6 +34,18 @@ def test_cached_manifests_use_portable_font_paths(tmp_path, monkeypatch):
 
     path = TemplateRegistry(templates_dir=tmp_path / "t").font_for(tmp_path / "templates" / "cache" / "abc")
     assert "\\" not in path and path.endswith("fonts/DejaVuSans-Bold.ttf")
+
+
+def test_font_path_across_windows_drives_is_absolute(tmp_path, monkeypatch):
+    """Windows: cache on C:, FormFill on D: - os.path.relpath raises; the manifest gets the absolute path."""
+    import formfill.auto.registry as registry
+
+    def other_drive(path, start=None):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr(registry.os.path, "relpath", other_drive)
+    path = registry.TemplateRegistry(templates_dir=tmp_path / "t").font_for(tmp_path / "cache" / "abc")
+    assert Path(path).is_absolute() and Path(path).is_file() and "\\" not in path
 
 
 def test_new_data_files_ship_with_the_package():
@@ -49,8 +61,12 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 
 import pytest
+
+# bash, desktop entries and the XDG menu exist on Linux/macOS only; Windows has FormFill.bat (tested above)
+posix_only = pytest.mark.skipif(sys.platform == "win32", reason="bash launcher / XDG desktop entries: Linux & macOS")
 
 FIELD_CODES = {"%f", "%F", "%u", "%U", "%i", "%c", "%k"}
 MAIN_CATEGORIES = {"AudioVideo", "Audio", "Video", "Development", "Education", "Game", "Graphics", "Network",
@@ -124,6 +140,7 @@ def exec_argv(value: str) -> list[str]:
     return args
 
 
+@posix_only
 def test_linux_launcher_is_a_portable_bash_script():
     path = ROOT / "FormFill.sh"
     raw = path.read_bytes()
@@ -138,6 +155,7 @@ def test_linux_launcher_is_a_portable_bash_script():
         assert subprocess.run(["shellcheck", "-S", "warning", str(path)]).returncode == 0
 
 
+@posix_only
 def test_desktop_entry_in_the_project_folder_launches_the_script(tmp_path):
     text = (ROOT / "FormFill.desktop").read_text(encoding="utf-8")
     assert os.stat(ROOT / "FormFill.desktop").st_mode & stat.S_IXUSR, "file managers launch executable entries"
@@ -157,6 +175,7 @@ def test_desktop_entry_in_the_project_folder_launches_the_script(tmp_path):
         assert subprocess.run(["desktop-file-validate", str(ROOT / "FormFill.desktop")]).returncode == 0
 
 
+@posix_only
 def test_install_adds_a_menu_entry_with_absolute_paths(tmp_path):
     project = tmp_path / "Мае дакументы $X `y` \"z\" 100%"
     (project / "formfill" / "ui" / "static").mkdir(parents=True)

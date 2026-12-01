@@ -1,0 +1,87 @@
+# FormFill in the browser (`formfill.help`)
+
+The site is **static files only**. The FormFill engine (CPython + PyMuPDF/MuPDF compiled to WebAssembly by
+[Pyodide](https://pyodide.org)) runs in a Web Worker on the visitor's device. PDFs and data never leave the browser:
+there is no backend, no upload endpoint, no cookies and no analytics.
+
+```text
+index.html + static/app.js (the same UI as `formfill ui`)
+        │  FormFillEngine.post("api/fill", payload)          ← static/engine.js
+        ▼
+engine/<version>/worker.js  ── Pyodide ──▶  formfill.ui.bridge.Bridge  ──▶  the same App as the local server
+        │  result JSON + preview PNGs + filled PDF (bytes)
+        ▼
+blob: URLs in the page (download, previews)
+```
+
+## Build, preview, test
+
+```bash
+python web/build.py          # -> web/dist  (Python 3.13 = Pyodide's: wheels ship as .pyc, faster start)
+python web/serve.py          # http://127.0.0.1:8780/ with the production headers below
+python web/serve.py --mbps 20 --rtt 60    # the first visit as on a slow line
+node web/tests/e2e.mjs       # headless Chrome: CSP, example fill, edit, harvest, cache, offline
+```
+
+`web/build.py` downloads Pyodide once into `web/.cache/` and verifies every file: the core against
+[`engine.lock.json`](engine.lock.json), the wheels against Pyodide's own lock file. To move to another Pyodide
+release, change `pyodide`/`cdn` there and run `python web/build.py --update-pins`. Note: Pyodide **0.29.x** is the
+last line that ships a PyMuPDF wheel (1.26.3); newer lines need a PyMuPDF wheel built for them.
+
+## What is in `web/dist`
+
+| Path | Cache | Notes |
+|---|---|---|
+| `index.html`, `sw.js`, `manifest.webmanifest`, `static/`, `i18n/`, `examples/` | `no-cache` (revalidate) | small; a release shows up at once |
+| `engine/<version>/` | `max-age=31536000, immutable` | ~66 MB raw, **~21 MB with brotli**; the folder name is a content hash |
+
+Every file has `.br` and `.gz` twins for servers that send precompressed files. The service worker caches the app's
+own files after the first visit (the site then opens offline); it never sees a user's PDF.
+
+Measured (headless Chrome, local link): first visit ~5 s to a ready engine, repeat visit ~3.5 s; on 50 Mbit/s the
+first visit is ~9 s, on 20 Mbit/s ~17 s. The page is usable at once - the engine loads while the person picks a file.
+
+## Hosting contract (nginx)
+
+The headers are part of the security model; `web/serve.py` sends exactly these. In nginx an `add_header` inside a
+`location` **drops** the server-level ones, so keep them in one snippet and include it in every location:
+
+```nginx
+# /etc/nginx/snippets/formfill-headers.conf
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+add_header Cross-Origin-Embedder-Policy "require-corp" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+add_header Strict-Transport-Security "max-age=31536000" always;
+```
+
+```nginx
+server {
+    server_name formfill.help;
+    root /var/www/formfill/current;          # the contents of web/dist
+    index index.html;
+    gzip_static on;                          # serve the .gz twins (brotli_static on; needs ngx_brotli)
+    access_log off;                          # nothing to log: no user data reaches the server, and IPs are personal data
+
+    location /engine/ {
+        include snippets/formfill-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+    location / {
+        include snippets/formfill-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ =404;
+    }
+    # ... listen 443 ssl / certbot lines as usual
+}
+```
+
+Checks after a deploy: `grep wasm /etc/nginx/mime.types` must list `application/wasm wasm;` (add it if not);
+`.webmanifest` should be `application/manifest+json`. Keep the previous `engine/<version>/` folder for a day when
+uploading a new release, so tabs opened before the deploy can still load their engine.
+
+`'wasm-unsafe-eval'` lets the browser compile WebAssembly; plain `eval` stays forbidden. Supported by current
+Chrome/Edge, Firefox and Safari (16.4+).

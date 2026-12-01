@@ -138,7 +138,8 @@ def prepare(pdf: bytes, binder: Binder, registry: TemplateRegistry | None = None
     from formfill.harvest import harvest  # the harvester builds on the detector
 
     harvested = harvest(pdf)  # raises form.scanned for an image-only PDF: nothing is cached
-    layout = harvested.layout if harvested.items and harvested.layout is not None else detect_layout(pdf)
+    layout = (harvested.layout if harvested.items and harvested.layout is not None
+              else detect_layout(pdf, harvested.scans))  # a blank form: the raw scans, not scanned twice
     if not layout.candidates:
         raise FormFillError(Msg("form.no_fields", "no fillable fields found (no comb cells, writing lines, boxes "
                                 "or checkboxes): this PDF is not a form FormFill can fill"))

@@ -121,5 +121,16 @@
  "limit.max": "max {n} characters",
  "limit.parts": "cells: {parts}",
  "limit.options": "one of: {options}",
- "limit.numbered": "number or name: {options}"
+ "limit.numbered": "number or name: {options}",
+ "web.intro": "Everything runs in this browser: your PDF and your data never leave your device.",
+ "example.button": "Try an example",
+ "engine.loading": "Preparing the engine (first visit only): {pct}%",
+ "engine.starting": "Starting the engine…",
+ "engine.ready": "Engine ready · works offline",
+ "engine.failed": "The engine could not start ({error}). Reload the page.",
+ "footer.privacy": "No uploads, no cookies, no analytics.",
+ "footer.disclaimer": "FormFill is not affiliated with any government office. Check that the form version is current and the data are correct before you submit it.",
+ "footer.source": "Source code (AGPL-3.0)",
+ "footer.built": "How it was built",
+ "footer.security": "Privacy & security"
 }

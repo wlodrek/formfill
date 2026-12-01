@@ -35,6 +35,47 @@ jobs:
       - name: Run pytest
         run: pytest -q
 
+  web:
+    name: Browser build (Pyodide) + e2e in Chrome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.13 (= Pyodide's Python, wheels ship as bytecode)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache Pyodide downloads
+        uses: actions/cache@v4
+        with:
+          path: web/.cache
+          key: pyodide-${{ hashFiles('web/engine.lock.json') }}
+
+      - name: Build web/dist
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          python web/build.py
+
+      - name: End-to-end test in headless Chrome
+        env:
+          PYTHON: python
+          CHROME_FLAGS: --no-sandbox
+        run: node web/tests/e2e.mjs
+
+      - name: Upload the site (deploy artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: formfill-web
+          path: web/dist
+          retention-days: 14
+
   secrets:
     name: Secret Scan (gitleaks)
     runs-on: ubuntu-latest

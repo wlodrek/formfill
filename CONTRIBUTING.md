@@ -47,6 +47,13 @@ Validate locally before opening a PR:
 
 ---
 
+### 4. The Browser Build (`web/`)
+- `web/build.py` assembles the static site (`web/dist`); use **Python 3.13** (Pyodide's version) so wheels ship as bytecode.
+- `web/serve.py` previews it with the production security headers; `node web/tests/e2e.mjs` runs it end to end in headless Chrome (Node 20+, Chrome or Chromium; set `CHROME` if it is not found).
+- The UI is shared with the local app (`formfill/ui/static/`): no inline scripts or styles (the site's CSP forbids them), every new text key goes into all six dictionaries (a test checks it).
+
+---
+
 ## Code & Style Guidelines
 - Keep core dependencies minimal and lightweight—no heavy browser/GUI frameworks.
 - Preserve UTF-8 explicit encodings (`encoding="utf-8"`) on all text file reads/writes (checked by `tests/test_portability.py`).

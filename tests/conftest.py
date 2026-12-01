@@ -37,7 +37,10 @@ def make_manifest(tmp_path: Path):
             doc.new_page(width=595.276, height=841.89)
             doc.save(pdf)
             doc.close()
-        font = os.path.relpath(FONT, tmp_path)
+        try:
+            font = os.path.relpath(FONT, tmp_path)
+        except ValueError:  # Windows CI: the temp folder (C:) and the checkout (D:) are on different drives
+            font = Path(FONT).as_posix()
         manifest = {
             "manifest_version": "1.0",
             "template": {

@@ -6,12 +6,14 @@
  *   I18N.t("summary.found", {n: 5})                    plural objects {one, few, many, other} via Intl.PluralRules
  *   I18N.msg({code, params, text})                     server messages: "msg.<code>", else the English text
  *
- * Dictionaries live in /i18n/<lang>.json; English is always loaded as the fallback.
+ * Dictionaries live in i18n/<lang>.json (relative: the app may live under any path). The interface starts in Polish
+ * unless a saved or browser language says otherwise; English fills any key a dictionary lacks.
  */
 window.I18N = (() => {
-  const SUPPORTED = ["be", "pl", "ru", "en", "uk", "de"];
+  const SUPPORTED = ["pl", "en", "uk", "be", "de", "ru"];  // the order of the language menu
+  const DEFAULT = "pl";  // no saved choice and no supported browser language: Polish
   const KEY = "formfill.lang";
-  let lang = "en", dict = {}, fallback = {};
+  let lang = DEFAULT, dict = {}, fallback = {};
   const listeners = [];
 
   const store = {
@@ -26,11 +28,11 @@ window.I18N = (() => {
       const code = String(l).slice(0, 2).toLowerCase();
       if (SUPPORTED.includes(code)) return code;
     }
-    return "en";
+    return DEFAULT;
   }
 
   async function load(code) {
-    const r = await fetch(`/i18n/${code}.json`, { cache: "no-cache" });
+    const r = await fetch(`i18n/${code}.json`, { cache: "no-cache" });
     if (!r.ok) throw new Error(`no dictionary for ${code}`);
     return r.json();
   }
@@ -66,7 +68,7 @@ window.I18N = (() => {
   }
 
   async function setLang(code) {
-    if (!SUPPORTED.includes(code)) code = "en";
+    if (!SUPPORTED.includes(code)) code = DEFAULT;
     try { dict = code === "en" ? fallback : await load(code); } catch { dict = fallback; code = "en"; }
     lang = code;
     document.documentElement.lang = code;

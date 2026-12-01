@@ -32,6 +32,7 @@ from formfill.binder.fields import FieldInfo
 from formfill.geometry.detector import (
     _cell_rows, _clean, _detect_page, _with_labels, assemble_layout, stitch_leaders,
 )
+from formfill.geometry.encoding import repair_text_encoding
 from formfill.geometry.models import Candidate, DetectedLayout
 from formfill.geometry.primitives import Char, Line, PageScan, scan_page
 from formfill.geometry.primitives import text_of as _text_of
@@ -63,6 +64,8 @@ class HarvestResult:
     items: list[Harvested] = field(default_factory=list)
     layout: DetectedLayout | None = None  # the form's fields as if blank (filled-in text removed)
     scanned_pages: list[int] = field(default_factory=list)  # 1-based pages that are only an image
+    # the raw page scans (1-based page -> PageScan), so detection of a blank form does not scan every page again
+    scans: dict[int, PageScan] = field(default_factory=dict, repr=False, compare=False)
 
     def fields(self) -> list[FieldInfo]:
         return [FieldInfo(key=f"h{i:03d}", field_ids=[f"h{i:03d}"], kind=it.kind, label=it.label, hint=it.hint, order=i)
@@ -82,6 +85,7 @@ def harvest(pdf: bytes | str | Path) -> HarvestResult:
     items: list[Harvested] = []
     sizes: list[tuple[float, float]] = []
     with pymupdf.open(stream=data, filetype="pdf") as doc:
+        repair_text_encoding(doc)  # fonts that carry glyph ids only: read letters, not '=JÊRV]HQLH'
         scanned = scanned_pages(doc)
         if scanned and len(scanned) == sum(1 for p in doc if not _blank(p)):
             raise FormFillError(Msg("form.scanned", "this PDF is a scan (only images, no text layer): FormFill needs "
@@ -104,7 +108,7 @@ def harvest(pdf: bytes | str | Path) -> HarvestResult:
     items.sort(key=lambda it: (it.page, -round(it.box[3] / 4), it.box[0]))
     items = _join_continuation_rows(items)
     return HarvestResult(title or "PDF", page_count, sizes, items, assemble_layout(data, page_count, sizes, found),
-                         scanned)
+                         scanned, {scan.number: scan for scan in scans})
 
 
 def _join_continuation_rows(items: list[Harvested]) -> list[Harvested]:

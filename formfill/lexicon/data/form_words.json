@@ -1,0 +1,39 @@
+{
+ "_doc": "Frequent words of official forms, used only to read back glyphs a broken PDF font does not name (formfill.geometry.encoding): 'WYPE?NIAJ' -> 'wypełniaj', 'o?cial' -> 'official'. Lower case; the lexicon's label phrases are added automatically.",
+ "pl": [
+  "się", "są", "że", "ją", "tę", "aż", "już", "też", "być", "będzie", "został", "została", "zostało", "oraz", "lub", "dla", "przez",
+  "wypełnij", "wypełniaj", "wypełnić", "wypełniania", "wypełnienia", "wypełniony", "wypełniona", "wielkimi", "literami", "drukowanymi",
+  "zaznacz", "zaznaczaj", "właściwe", "właściwy", "właściwą", "pole", "pola", "wyboru", "kolorem", "czarnym", "niebieskim", "krokach",
+  "zgłoszenie", "zgłoszenia", "zgłaszam", "wniosek", "wniosku", "wnioskodawca", "wnioskodawcy", "załącznik", "załączniki", "załącznika",
+  "oświadczenie", "oświadczam", "potwierdzam", "potwierdzenie", "przyjęto", "przyjął", "przyjęła", "urzędnika", "urzędu", "urząd", "organu",
+  "podpis", "podpisu", "czytelny", "własnoręczny", "pieczęć", "pieczątka", "miejscowość", "miejscowości", "miejsce", "miejsca", "pobytu",
+  "pobyt", "czasowego", "czasowy", "stałego", "stały", "zameldowania", "zameldowanie", "wymeldowania", "wymeldować", "meldunkowej",
+  "imię", "imiona", "nazwisko", "nazwiska", "rodowe", "płeć", "kobieta", "mężczyzna", "urodzenia", "urodzenie", "obywatelstwo",
+  "obywatelstwa", "narodowość", "państwo", "państwa", "kraj", "kraju", "województwo", "powiat", "gmina", "dzielnica", "ulica", "ulicy",
+  "numer", "numeru", "domu", "lokalu", "mieszkania", "kod", "pocztowy", "poczty", "elektronicznej", "telefonu", "komórkowego", "adres",
+  "adresu", "dane", "danych", "osoby", "osobę", "osobie", "której", "który", "którego", "dotyczy", "dotyczą", "dokument", "dokumentu",
+  "tożsamości", "paszport", "paszportu", "seria", "wydania", "ważności", "termin", "data", "dzień", "miesiąc", "rok", "właściciel",
+  "właściciela", "najemca", "najmu", "umowa", "umowy", "prawdziwe", "prawdziwych", "zgodne", "zgodnie", "świadomy", "świadoma",
+  "odpowiedzialności", "karnej", "ustawy", "ustawie", "przepisów", "rejestru", "ewidencji", "zaproszenia", "zaproszenie", "cudzoziemca",
+  "cudzoziemiec", "wojewoda", "wojewody", "prośba", "uwagi", "uzasadnienie", "pełnomocnik", "pełnomocnika", "małżonek", "małżonka",
+  "dziecko", "dzieci", "rodzice", "ojciec", "matka", "ojca", "matki", "stan", "cywilny", "wykształcenie", "zawód", "pracodawca", "praca",
+  "pracy", "środki", "utrzymania", "ubezpieczenie", "zdrowotne", "wjazdu", "wyjazdu", "podróży", "celu", "cel", "okres", "okresie",
+  "wpisz", "wpisać", "podaj", "podać", "jeśli", "jeżeli", "który", "należy", "niepotrzebne", "skreślić", "obowiązkowy", "obowiązkowe"
+ ],
+ "en": [
+  "first", "fill", "filled", "filling", "field", "fields", "file", "filed", "final", "finally", "find", "five", "fifth", "fifteen",
+  "fifty", "office", "offices", "officer", "official", "officially", "officials", "profile", "confirm", "confirms", "confirmed",
+  "confirmation", "notify", "notifies", "notified", "notification", "flat", "floor", "flight", "affix", "affirm", "affidavit",
+  "certify", "certified", "certificate", "certification", "identify", "identification", "identity", "specify", "specified", "signify",
+  "verify", "verified", "verification", "modify", "modified", "qualified", "qualification", "classified", "justified", "satisfied",
+  "sufficient", "efficient", "efficiently", "difficult", "different", "difference", "effect", "effective", "staff", "tariff", "off",
+  "after", "left", "soft", "draft", "fifty", "written", "handwritten", "letters", "letter", "settlement", "attach", "attached",
+  "attachment", "attachments", "attention", "attest", "pretty", "matter", "matters", "submitted", "permitted", "admitted", "committee",
+  "form", "forms", "application", "applicant", "applications", "registration", "residence", "temporary", "permanent", "completion",
+  "complete", "instruction", "instructions", "section", "selection", "information", "mentioned", "above", "below", "surname", "name",
+  "names", "given", "first", "middle", "last", "date", "birth", "place", "country", "citizenship", "nationality", "sex", "male", "female",
+  "passport", "document", "number", "series", "issue", "issued", "expiry", "valid", "address", "street", "house", "city", "town",
+  "district", "voivodeship", "province", "postal", "code", "phone", "mobile", "email", "signature", "legible", "stamp", "owner", "tenant",
+  "capital", "block", "black", "blue", "mark", "boxes", "box", "check", "tick", "consent", "declare", "hereby", "true", "correct"
+ ]
+}

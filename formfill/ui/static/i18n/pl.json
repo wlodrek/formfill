@@ -123,5 +123,16 @@
  "limit.max": "maks. {n} znaków",
  "limit.parts": "kratki: {parts}",
  "limit.options": "jedna z opcji: {options}",
- "limit.numbered": "numer lub nazwa: {options}"
+ "limit.numbered": "numer lub nazwa: {options}",
+ "web.intro": "Wszystko działa w tej przeglądarce: Twój PDF i Twoje dane nie opuszczają urządzenia.",
+ "example.button": "Wypróbuj na przykładzie",
+ "engine.loading": "Przygotowujemy silnik (tylko przy pierwszej wizycie): {pct}%",
+ "engine.starting": "Uruchamiamy silnik…",
+ "engine.ready": "Silnik gotowy · działa offline",
+ "engine.failed": "Nie udało się uruchomić silnika ({error}). Odśwież stronę.",
+ "footer.privacy": "Bez wysyłania plików, bez cookies, bez analityki.",
+ "footer.disclaimer": "FormFill nie jest powiązany z żadnym urzędem. Przed złożeniem sprawdź, czy wzór formularza jest aktualny, a dane poprawne.",
+ "footer.source": "Kod źródłowy (AGPL-3.0)",
+ "footer.built": "Jak powstał",
+ "footer.security": "Prywatność i bezpieczeństwo"
 }

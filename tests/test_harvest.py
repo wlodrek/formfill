@@ -310,3 +310,16 @@ def test_paragraph_tail_label_reads_from_its_beginning():
     surname_rows = [c for c in page1 if c.kind == "comb" and lexicon().match(c.label)
                     and lexicon().match(c.label).concept == "person.surname"]
     assert len(surname_rows) == 1, "the second row of the 'Nazwisko' comb continues it, it is not another surname"
+
+
+@pytest.mark.parametrize("make", ["generic", "wojewoda"])
+def test_reusing_the_harvest_scans_detects_exactly_the_same_layout(make, tmp_path):
+    """prepare() hands the harvester's raw page scans to the detector (no second scan): same result as a fresh run."""
+    from formfill.geometry.detector import detect_layout
+    from tests.conftest import WOJEWODA
+    from tests.forms import make_generic_form
+
+    pdf = (make_generic_form(tmp_path / "f.pdf") if make == "generic" else WOJEWODA / "template.pdf").read_bytes()
+    result = harvest(pdf)
+    assert result.scans and not result.items
+    assert detect_layout(pdf, result.scans).model_dump() == detect_layout(pdf).model_dump()

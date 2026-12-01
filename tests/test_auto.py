@@ -10,6 +10,7 @@ import pymupdf
 import pytest
 
 from formfill.auto import TemplateRegistry, auto_fill
+from formfill.auto.pipeline import prepare
 from formfill.binder import HeuristicBinder
 from formfill.cli import main
 from formfill.errors import DataError, Issue
@@ -201,3 +202,18 @@ def test_a_pdf_without_fields_is_refused_and_not_cached(registry, tmp_path):
         prepare(doc.tobytes(), HeuristicBinder(), registry)
     assert err.value.args[0].code == "form.no_fields"
     assert not registry.cache_dir.exists() or not any(registry.cache_dir.iterdir())
+
+
+def test_cached_manifest_finds_the_font_through_a_symlinked_folder(tmp_path):
+    """The cache may sit behind a symlink (macOS: /var -> /private/var); the font path must still resolve."""
+    real = tmp_path / "deeper" / "than" / "the" / "link"  # like /private/var behind /var: a different depth
+    (real / "templates").mkdir(parents=True)
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(real, target_is_directory=True)
+    except OSError:
+        pytest.skip("symlinks are not allowed here (Windows without developer mode)")
+    registry = TemplateRegistry(templates_dir=link / "templates")
+    pdf = make_generic_form(tmp_path / "f.pdf").read_bytes()
+    assert prepare(pdf, HeuristicBinder(), registry).source == "new"  # loads the manifest it just cached
+    assert prepare(pdf, HeuristicBinder(), registry).source == "cache"

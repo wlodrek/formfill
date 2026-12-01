@@ -121,5 +121,16 @@
  "limit.max": "höchstens {n} Zeichen",
  "limit.parts": "Kästchen: {parts}",
  "limit.options": "eine der Optionen: {options}",
- "limit.numbered": "Nummer oder Name: {options}"
+ "limit.numbered": "Nummer oder Name: {options}",
+ "web.intro": "Alles läuft in diesem Browser: Ihr PDF und Ihre Daten verlassen Ihr Gerät nicht.",
+ "example.button": "Mit einem Beispiel ausprobieren",
+ "engine.loading": "Die Engine wird vorbereitet (nur beim ersten Besuch): {pct} %",
+ "engine.starting": "Die Engine startet…",
+ "engine.ready": "Engine bereit · funktioniert offline",
+ "engine.failed": "Die Engine konnte nicht starten ({error}). Bitte laden Sie die Seite neu.",
+ "footer.privacy": "Keine Uploads, keine Cookies, keine Analyse.",
+ "footer.disclaimer": "FormFill ist mit keiner Behörde verbunden. Prüfen Sie vor dem Einreichen, ob die Formularversion aktuell ist und die Angaben stimmen.",
+ "footer.source": "Quellcode (AGPL-3.0)",
+ "footer.built": "Wie es entstanden ist",
+ "footer.security": "Datenschutz & Sicherheit"
 }

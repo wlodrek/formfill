@@ -27,6 +27,7 @@ from typing import Callable
 
 import pymupdf
 
+from formfill.geometry.encoding import repair_text_encoding
 from formfill.geometry.models import Box, Candidate, CombSegment, DetectedLayout, TextLine
 from formfill.geometry.primitives import Char, Leader, Line, PageScan, Seg, scan_page, text_of
 
@@ -47,11 +48,16 @@ class _Row:
         return (self.xs[0], self.y0, self.xs[-1], self.y1)
 
 
-def detect_layout(pdf: str | Path | bytes) -> DetectedLayout:
+def detect_layout(pdf: str | Path | bytes, scans: dict[int, PageScan] | None = None) -> DetectedLayout:
+    """``scans``: pages already scanned (1-based page -> PageScan, e.g. by the harvester); the others are scanned here."""
     data = pdf if isinstance(pdf, bytes) else Path(pdf).read_bytes()
+    known = scans or {}
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         sizes = [(page.mediabox.width, page.mediabox.height) for page in doc]
-        scans = [scan_page(page) for page in doc if not page.rotation]  # rotated pages: not supported yet
+        if any(page.number + 1 not in known for page in doc if not page.rotation):
+            repair_text_encoding(doc)  # fonts that carry glyph ids only (see formfill.geometry.encoding)
+        scans = [known.get(page.number + 1) or scan_page(page)
+                 for page in doc if not page.rotation]  # rotated pages: not supported yet
         found = [(scan, _detect_page(scan)) for scan in scans]
         pages = doc.page_count
     return assemble_layout(data, pages, sizes, found)
