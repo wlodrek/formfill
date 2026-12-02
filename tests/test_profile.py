@@ -21,7 +21,7 @@ def registry(tmp_path) -> TemplateRegistry:
     templates = tmp_path / "templates"
     shutil.copytree(WOJEWODA, templates / WOJEWODA.name)
     manifest = templates / WOJEWODA.name / "manifest.json"
-    manifest.write_text(manifest.read_text(encoding="utf-8").replace("../../fonts/", f"{ROOT}/fonts/"), encoding="utf-8")
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace("../../fonts/", f"{ROOT.as_posix()}/fonts/"), encoding="utf-8")
     return TemplateRegistry(templates_dir=templates)
 
 
