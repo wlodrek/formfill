@@ -5,7 +5,9 @@
 
 Nothing here runs on the server: the host only serves files. Layout of web/dist:
 
-    index.html, static/, i18n/          the same UI as `formfill ui` (formfill/ui/static), in web mode
+    index.html, static/, i18n/          the same UI as `formfill ui` (formfill/ui/static), in web mode, with the
+                                        search / link preview tags (title, description, Open Graph, JSON-LD)
+    robots.txt, sitemap.xml             for search engines (static/social-preview.png: the link preview image)
     sw.js, manifest.webmanifest         offline use and "install as an app"
     examples/                           the "Try an example" form and its synthetic data
     engine/<version>/                   Pyodide + PyMuPDF + pydantic + fontTools + FormFill + fonts/templates;
@@ -21,6 +23,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -37,6 +40,19 @@ STATIC = ROOT / "formfill" / "ui" / "static"
 PINS = WEB / "engine.lock.json"
 CORE = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 EXAMPLE = "pl.wojewoda.zaproszenie"
+
+# What search engines and link previews (LinkedIn, Telegram, X) show. Their crawlers read the HTML as served,
+# without running JavaScript, so this is in English like the page's built-in text (the UI language switches later).
+SITE = "https://formfill.help/"
+TITLE = "FormFill — Fill Static PDF Forms Offline in Your Browser"
+DESCRIPTION = ("Fill official PDF forms (comb boxes, dates, checkboxes) or extract the data of filled ones. "
+               "Runs in your browser: nothing is uploaded, works offline.")
+SOCIAL = ("Built by a migrant, for migrants. Fill official PDF forms (comb grids, dates, checkboxes) or extract data "
+          "locally in WebAssembly — zero uploads, works offline.")
+IMAGE_ALT = "FormFill: a PDF form with comb boxes filled in the browser, nothing uploaded"
+LOCALES = ("en_US", "pl_PL", "uk_UA", "be_BY", "de_DE", "ru_RU")
+# served for crawlers and link previews only: not part of the offline app (the service worker does not cache them)
+SITE_ONLY = ("robots.txt", "sitemap.xml", "static/social-preview.png")
 
 sys.path.insert(0, str(WEB))
 from repack import repack  # noqa: E402
@@ -117,24 +133,51 @@ def version_of(files: list[Path]) -> str:
 
 
 def page(engine_dir: str, version: str) -> str:
-    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    html_text = (STATIC / "index.html").read_text(encoding="utf-8")
+    attr = lambda text: html.escape(text, quote=True)  # noqa: E731
+    image = SITE + "static/social-preview.png"
+    meta = [
+        ("name", "description", DESCRIPTION), ("name", "robots", "index, follow"),
+        ("property", "og:type", "website"), ("property", "og:url", SITE), ("property", "og:site_name", "FormFill"),
+        ("property", "og:title", TITLE), ("property", "og:description", SOCIAL),
+        ("property", "og:image", image), ("property", "og:image:type", "image/png"),
+        ("property", "og:image:width", "1280"), ("property", "og:image:height", "640"),
+        ("property", "og:image:alt", IMAGE_ALT), ("property", "og:locale", LOCALES[0]),
+        *(("property", "og:locale:alternate", loc) for loc in LOCALES[1:]),
+        ("name", "twitter:card", "summary_large_image"), ("name", "twitter:title", TITLE),
+        ("name", "twitter:description", SOCIAL), ("name", "twitter:image", image),
+        ("name", "twitter:image:alt", IMAGE_ALT),
+    ]
+    # JSON-LD is a data block, not a script: the browser never runs it, so script-src (no 'unsafe-inline') does not
+    # apply; '<' is escaped so the text can never close the element
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "WebApplication", "name": "FormFill", "url": SITE,
+        "description": DESCRIPTION, "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (web browser with WebAssembly)", "browserRequirements": "Requires WebAssembly",
+        "softwareVersion": version, "inLanguage": ["pl", "en", "uk", "be", "de", "ru"], "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html", "image": image,
+        "sameAs": ["https://github.com/wlodrek/formfill"],
+    }, ensure_ascii=False).replace("<", "\\u003c")
     head = (f'<meta name="formfill-engine" content="{engine_dir}">\n'
             f'<meta name="formfill-version" content="{version}">\n'
             f'<meta name="formfill-example" content="examples/{EXAMPLE}">\n'
-            '<meta name="description" content="Fill in PDF forms from your data, or extract the data of a filled one. '
-            'Runs entirely in your browser: nothing is uploaded.">\n'
+            + "".join(f'<meta {kind}="{key}" content="{attr(value)}">\n' for kind, key, value in meta)
+            + f'<link rel="canonical" href="{SITE}">\n'
             '<meta name="theme-color" content="#0f3786">\n'
-            '<link rel="manifest" href="manifest.webmanifest">\n')
+            '<link rel="manifest" href="manifest.webmanifest">\n'
+            f'<script type="application/ld+json">{ld}</script>\n')
     replacements = [
         ('<html lang="en">', '<html lang="en" data-mode="web">'),
+        ("<title>FormFill</title>", f"<title>{attr(TITLE)}</title>"),
         ('<link rel="stylesheet" href="static/app.css">', head + '<link rel="stylesheet" href="static/app.css">'),
         ('<script src="static/app.js"></script>', '<script src="static/engine.js"></script>\n<script src="static/app.js"></script>'),
     ]
     for old, new in replacements:
-        if old not in html:
+        if old not in html_text:
             sys.exit(f"index.html changed: cannot find {old!r}")
-        html = html.replace(old, new, 1)
-    return html
+        html_text = html_text.replace(old, new, 1)
+    return html_text
 
 
 def icons(svg: Path, out: Path) -> None:
@@ -218,6 +261,8 @@ def main() -> None:
     shutil.copy2(WEB / "src" / "engine.js", dist / "static" / "engine.js")
     icons(STATIC / "icon.svg", dist / "static")
     shutil.copy2(WEB / "src" / "manifest.webmanifest", dist / "manifest.webmanifest")
+    for name in SITE_ONLY:
+        shutil.copy2(WEB / "src" / Path(name).name, dist / name)
     examples = dist / "examples"
     examples.mkdir()
     shutil.copy2(ROOT / "templates" / EXAMPLE / "template.pdf", examples / f"{EXAMPLE}.pdf")
@@ -225,10 +270,11 @@ def main() -> None:
 
     shell = sorted(str(p.relative_to(dist)).replace("\\", "/") for p in dist.rglob("*")
                    if p.is_file() and not str(p.relative_to(dist)).startswith("engine/") and not p.name.startswith("."))
+    offline = [name for name in shell if name not in SITE_ONLY]
     sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace('"__VERSION__"', json.dumps(f"{__version__}-{version}"))
     sw = sw.replace('"__ENGINE__"', json.dumps(f"engine/{version}/"))
-    sw = sw.replace("[/*__SHELL__*/]", json.dumps(["./"] + [s for s in shell if s != "index.html"]))
+    sw = sw.replace("[/*__SHELL__*/]", json.dumps(["./"] + [s for s in offline if s != "index.html"]))
     sw = sw.replace("[/*__ENGINE_FILES__*/]", json.dumps(sorted(p.name for p in engine.iterdir())))
     if re.search(r"__[A-Z_]+__", sw):
         sys.exit("sw.js: a placeholder was not filled")

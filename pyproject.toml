@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formfill"
-version = "0.5.0"
+version = "0.5.1"
 description = "Universal Form Filling Engine: manifest-driven overlay filling of static PDF forms"
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.0-blue?style=flat-square" alt="Version 0.5.0">
+  <img src="https://img.shields.io/badge/version-0.5.1-blue?style=flat-square" alt="Version 0.5.1">
   <img src="https://img.shields.io/badge/python-%3E%3D3.10-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/platforms-Web%20%7C%20macOS%20%7C%20Linux%20%7C%20Windows-lightgrey?style=flat-square" alt="Platforms">
   <img src="https://img.shields.io/badge/privacy-Offline%20by%20default-2ea44f?style=flat-square" alt="Offline by default">
@@ -220,7 +220,7 @@ On first launch, each launcher checks for Python 3.10+, creates a local `.venv`,
 ├── fonts/                      # Bundled DejaVuSans-Bold.ttf + Bitstream Vera license
 ├── tools/                      # build_wojewoda_manifest.py, parity_check.py
 ├── data/                       # Synthetic input_data.json example
-├── tests/                      # Pytest suite (297 tests)
+├── tests/                      # Pytest suite (300 tests)
 ├── FormFill.sh / FormFill.desktop   # Linux launcher & Freedesktop menu entry
 ├── FormFill.command / app.sh        # macOS launcher
 ├── FormFill.bat                     # Windows launcher

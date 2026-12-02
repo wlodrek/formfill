@@ -11,4 +11,4 @@ Pipeline (RFC-001):  manifest + data  ->  Layout Engine  ->  RenderPlan  ->  Ren
 * ``formfill.ui``        – the local web app.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"

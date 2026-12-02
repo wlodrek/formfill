@@ -104,6 +104,27 @@ try {
   check(dupes === 0, "every engine file downloaded once", `${(results.cold_bytes / 1e6).toFixed(1)} MB over the wire, ${engineFiles.length} engine files`);
   check(await ev(`document.documentElement.dataset.mode === "web" && getComputedStyle(document.querySelector(".intro")).display !== "none"`), "web mode: privacy line shown");
 
+  // 1b. search engines and link previews: the tags their crawlers read and the files they fetch
+  const seo = await ev(`(async () => {
+    const m = (k) => document.querySelector('meta[property="' + k + '"], meta[name="' + k + '"]')?.content || "";
+    const get = async (p) => { const r = await fetch(p); return { s: r.status, t: r.headers.get("content-type") || "", text: await r.text() }; };
+    const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    const shell = (await get("sw.js")).text.split("const SHELL")[1].split(";")[0];
+    const img = await fetch("static/social-preview.png").then(async r => ({ s: r.status, t: r.headers.get("content-type"), n: (await r.arrayBuffer()).byteLength }));
+    return { title: document.title, desc: m("description").length, image: m("og:image"), card: m("twitter:card"),
+      canonical: document.querySelector('link[rel="canonical"]')?.href, ld: ld["@type"] + " " + ld.softwareVersion,
+      version: m("formfill-version"), img, robots: await get("robots.txt"), sitemap: await get("sitemap.xml"),
+      offline: /social-preview|robots[.]txt|sitemap[.]xml/.test(shell) };
+  })()`);
+  check(seo.title.startsWith("FormFill — ") && seo.desc >= 120 && seo.desc <= 160 && seo.canonical === "https://formfill.help/",
+    "search: title, description, canonical", `${seo.title} · ${seo.desc} chars`);
+  check(seo.image === "https://formfill.help/static/social-preview.png" && seo.card === "summary_large_image"
+    && seo.img.s === 200 && seo.img.t === "image/png" && seo.img.n > 50000, "link preview: absolute og:image, served", `${seo.img.n} bytes`);
+  check(seo.ld === "WebApplication " + seo.version, "JSON-LD data block parsed (no CSP violation: it never runs)", seo.ld);
+  check(seo.robots.s === 200 && seo.robots.text.includes("Disallow: /engine/") && seo.sitemap.s === 200
+    && seo.sitemap.t.includes("xml") && seo.sitemap.text.includes("<loc>https://formfill.help/</loc>"), "robots.txt and sitemap.xml");
+  check(!seo.offline, "preview image, robots.txt, sitemap.xml: not in the offline cache list");
+
   // 2. "Try an example": the wojewoda form with synthetic data
   await ev(`document.getElementById("example").click(), 1`);
   await until(settled + ` && document.querySelectorAll(".box.filled").length > 0`, "example filled");
@@ -139,6 +160,9 @@ try {
 
   // 6. offline: the server is gone, the service worker serves the app and the engine
   await until(`navigator.serviceWorker.controller && caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys())))).then(ls => ls.flat().filter(r => r.url.includes("/engine/")).length >= 10)`, "engine cached for offline", 60000);
+  // robots.txt opened in a tab must not become the offline app page
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/robots.txt` });
+  await until(`document.readyState === "complete" && document.body.innerText.includes("Disallow")`, "robots.txt in a tab");
   offline = true;
   server.kill(); await sleep(300);
   const off = await openPage();

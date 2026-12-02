@@ -1,0 +1,6 @@
+# formfill.help: one page; the engine folder is large binaries (WebAssembly, wheels) with nothing to index
+User-agent: *
+Allow: /
+Disallow: /engine/
+
+Sitemap: https://formfill.help/sitemap.xml

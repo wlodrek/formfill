@@ -36,6 +36,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (req.mode === "navigate") {  // the page: fresh when online, the cached one when offline
+    const home = new URL("./", self.registration.scope).pathname;
+    if (url.pathname !== home && url.pathname !== home + "index.html") return;  // robots.txt, the preview image…:
+    // opened in a tab they go to the network as usual and are never stored as the offline app page
     event.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./", copy)); }
       return res;

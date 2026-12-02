@@ -33,7 +33,10 @@ last line that ships a PyMuPDF wheel (1.26.3); newer lines need a PyMuPDF wheel 
 | Path | Cache | Notes |
 |---|---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, `static/`, `i18n/`, `examples/` | `no-cache` (revalidate) | small; a release shows up at once |
+| `robots.txt`, `sitemap.xml`, `static/social-preview.png` | `no-cache` | for search engines and link previews (Open Graph); not in the offline cache. `/engine/` is `Disallow`ed: nothing there to index |
 | `engine/<version>/` | `max-age=31536000, immutable` | ~66 MB raw, **~21 MB with brotli**; the folder name is a content hash |
+
+The page's `<head>` carries the title, description, canonical URL, Open Graph / Twitter tags (absolute `https://formfill.help/...` URLs: crawlers do not run JavaScript) and a JSON-LD `WebApplication` block. JSON-LD is a data block the browser never executes, so the CSP needs no `'unsafe-inline'` for it. Change them in `web/build.py` (`SITE`, `TITLE`, `DESCRIPTION`, `SOCIAL`).
 
 Every file has `.br` and `.gz` twins for servers that send precompressed files. The service worker caches the app's
 own files after the first visit (the site then opens offline); it never sees a user's PDF.
