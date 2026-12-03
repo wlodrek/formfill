@@ -82,3 +82,20 @@ def test_version_is_one_everywhere():
     pyproject = (WEB.parent / "pyproject.toml").read_text(encoding="utf-8")
     readme = (WEB.parent / "README.md").read_text(encoding="utf-8")
     assert f'version = "{__version__}"' in pyproject and f"version-{__version__}-blue" in readme
+
+
+def test_the_service_worker_keeps_each_engine_layer_in_a_cache_of_its_own():
+    sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
+    worker = (WEB / "src" / "worker.js").read_text(encoding="utf-8")
+    assert 'new Set([SHELL_CACHE, "formfill-vendor-" + VENDOR, "formfill-app-" + APP])' in sw, \
+        "activation deletes old releases' caches, never the current vendor layer"
+    assert "/\\/engine\\/(vendor|app)\\/([^/]+)\\//" in sw, "an engine file's cache is named after its folder"
+    assert 'importScripts(vendor + "pyodide.js")' in worker and '"__VENDOR__"' in worker
+    build = _build()
+    assert build.fill('a "__VENDOR__" b', {'"__VENDOR__"': '"x"'}, "t") == 'a "x" b'
+    for broken in ({'"__APP__"': '"x"'}, {}):
+        try:
+            build.fill('a "__VENDOR__" b', broken, "t")
+        except SystemExit:
+            continue
+        raise AssertionError("a missing or unfilled placeholder stops the build")

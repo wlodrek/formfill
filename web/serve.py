@@ -44,6 +44,7 @@ def cache_control(rel: str) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
+    root = DIST
     mbps = 0.0
     rtt = 0.0
     log = False
@@ -56,8 +57,8 @@ class Handler(BaseHTTPRequestHandler):
         rel = self.path.split("?", 1)[0].lstrip("/") or "index.html"
         if rel.endswith("/"):
             rel += "index.html"
-        path = (DIST / rel).resolve()
-        if DIST not in path.parents or not path.is_file():
+        path = (self.root / rel).resolve()
+        if self.root not in path.parents or not path.is_file():
             return self._plain(HTTPStatus.NOT_FOUND, b"not found")
         etag = f'"{int(path.stat().st_mtime_ns)}-{path.stat().st_size}"'
         if self.headers.get("If-None-Match") == etag:
@@ -111,8 +112,9 @@ def main() -> None:
     ap.add_argument("--mbps", type=float, default=0.0)
     ap.add_argument("--rtt", type=float, default=0.0)
     ap.add_argument("--log", action="store_true", help="print every response (path, status, bytes sent)")
+    ap.add_argument("--root", type=Path, default=DIST, help="the folder to serve (default: web/dist)")
     args = ap.parse_args()
-    Handler.mbps, Handler.rtt, Handler.log = args.mbps, args.rtt, args.log
+    Handler.mbps, Handler.rtt, Handler.log, Handler.root = args.mbps, args.rtt, args.log, args.root.resolve()
     ThreadingHTTPServer.request_queue_size = 128  # browsers open many parallel downloads
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"FormFill web preview: http://127.0.0.1:{args.port}/", flush=True)

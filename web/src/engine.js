@@ -26,7 +26,7 @@
       state.phase = "ready"; state.ms = m.ms;
       window.__formfillReadyAt = Math.round(performance.now());
       window.__formfillMarks = m.marks;  // stage timings, read by web/tests/e2e.mjs
-      paint(); readyOk(); keepOffline();
+      paint(); readyOk(); keepOffline(m.urls);
     } else if (m.type === "failed") {
       fail(m.error);
     } else if (m.type === "reply") {
@@ -105,8 +105,8 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
-  function keepOffline() {
+  function keepOffline(urls) {  // the engine files this page runs on: whichever service worker is active keeps them
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.ready.then((reg) => reg.active && reg.active.postMessage({ type: "cache-engine" }));
+    navigator.serviceWorker.ready.then((reg) => reg.active && reg.active.postMessage({ type: "cache-engine", urls }));
   }
 })();

@@ -8,7 +8,7 @@ there is no backend, no upload endpoint, no cookies and no analytics.
 index.html + static/app.js (the same UI as `formfill ui`)
         │  FormFillEngine.post("api/fill", payload)          ← static/engine.js
         ▼
-engine/<version>/worker.js  ── Pyodide ──▶  formfill.ui.bridge.Bridge  ──▶  the same App as the local server
+engine/app/<hash>/worker.js ── Pyodide (engine/vendor/<hash>/) ──▶ formfill.ui.bridge.Bridge ──▶ the same App as the local server
         │  result JSON + preview PNGs + filled PDF (bytes)
         ▼
 blob: URLs in the page (download, previews)
@@ -34,12 +34,19 @@ last line that ships a PyMuPDF wheel (1.26.3); newer lines need a PyMuPDF wheel 
 |---|---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, `static/`, `i18n/`, `examples/` | `no-cache` (revalidate) | small; a release shows up at once |
 | `robots.txt`, `sitemap.xml`, `favicon.ico`, `static/social-preview.png` | `no-cache` | for search engines, link previews (Open Graph) and browsers asking for `/favicon.ico`; not in the offline cache. `/engine/` is `Disallow`ed: nothing there to index |
-| `engine/<version>/` | `max-age=31536000, immutable` | ~66 MB raw, **~21 MB with brotli**; the folder name is a content hash of the engine only (reproducible: same code → same folder; page, translations and docs are not in it) |
+| `engine/vendor/<hash>/` | `max-age=31536000, immutable` | Pyodide + PyMuPDF + pydantic + fontTools: ~64 MB raw, **~20.2 MB with brotli**; changes only with the Pyodide pin |
+| `engine/app/<hash>/` | `max-age=31536000, immutable` | FormFill's wheel, fonts + templates (`data.zip`), `worker.js`, `files.json`: **~0.9 MB with brotli**; changes with FormFill's code, fonts or templates |
 
 The page's `<head>` carries the title, description, canonical URL, Open Graph / Twitter tags (absolute `https://formfill.help/...` URLs: crawlers do not run JavaScript) and a JSON-LD `WebApplication` block. JSON-LD is a data block the browser never executes, so the CSP needs no `'unsafe-inline'` for it. Change them in `web/build.py` (`SITE`, `TITLE`, `DESCRIPTION`, `SOCIAL`).
 
 Every file has `.br` and `.gz` twins for servers that send precompressed files. The service worker caches the app's
 own files after the first visit (the site then opens offline); it never sees a user's PDF.
+
+Both folder names are content hashes and reproducible (`tests/test_web_build.py`): the same code gives the same
+folders, a FormFill release gives a new `app` folder only, and a release of the page, translations or docs changes
+neither. The service worker keeps each layer in a cache of its own (`formfill-vendor-<hash>`, `formfill-app-<hash>`,
+`formfill-shell-<release>`) and drops only what the current release no longer uses, so after a FormFill release a
+returning visitor downloads ~0.9 MB, not 21 MB - and stays able to work offline.
 
 Measured (headless Chrome, local link): first visit ~5 s to a ready engine, repeat visit ~3.5 s; on 50 Mbit/s the
 first visit is ~9 s, on 20 Mbit/s ~17 s. The page is usable at once - the engine loads while the person picks a file.
@@ -83,8 +90,10 @@ server {
 ```
 
 Checks after a deploy: `grep wasm /etc/nginx/mime.types` must list `application/wasm wasm;` (add it if not);
-`.webmanifest` should be `application/manifest+json`. Keep the previous `engine/<version>/` folder for a day when
-uploading a new release, so tabs opened before the deploy can still load their engine.
+`.webmanifest` should be `application/manifest+json`. When uploading a release, keep the previous
+`engine/app/<hash>/` (and, after a Pyodide update, `engine/vendor/<hash>/`) folder for a day, so tabs opened before
+the deploy can still load their engine. Both layers live under `/engine/`: the nginx block below and `robots.txt`
+need no change.
 
 `'wasm-unsafe-eval'` lets the browser compile WebAssembly; plain `eval` stays forbidden. Supported by current
 Chrome/Edge, Firefox and Safari (16.4+).

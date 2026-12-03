@@ -1,5 +1,6 @@
-"""The browser engine folder (web/dist/engine/<hash>/) is named after its content only: two builds of the same code
-give the same folder, so visitors keep their cached 21 MB when a release changes only the page or the docs."""
+"""The browser engine is two folders named after their content only: engine/vendor/<hash>/ (Pyodide + libraries,
+~20.5 MB) and engine/app/<hash>/ (FormFill, ~0.9 MB). The same code gives the same folders; a FormFill release
+changes only the app folder, and a release of the page or the docs changes neither - visitors keep their cache."""
 
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -115,18 +117,56 @@ def _cached_engine() -> bool:
         build.download = original
 
 
+def _repo_copy(target: Path) -> Path:
+    """What web/build.py reads, copied (so a test can edit files without touching the working tree)."""
+    root = WEB.parent
+    skip = shutil.ignore_patterns(".*", "__pycache__", "*.egg-info", "build", "dist", "node_modules")
+    for folder in ("formfill", "fonts", "templates", "web"):
+        shutil.copytree(root / folder, target / folder, ignore=skip)
+    for name in ("pyproject.toml", "README.md", "LICENSE"):
+        shutil.copy2(root / name, target / name)
+    return target
+
+
+def _layers(repo: Path, out: Path) -> tuple[str, str]:
+    subprocess.run([sys.executable, str(repo / "web" / "build.py"), "--no-compress", "--out", str(out),
+                    "--cache", str(WEB / ".cache")], check=True, capture_output=True)
+    (vendor,), (app,) = ([p.name for p in (out / "engine" / layer).iterdir()] for layer in ("vendor", "app"))
+    return vendor, app
+
+
 @pytest.mark.skipif(not _cached_engine(), reason="needs the Pyodide files in web/.cache (python web/build.py once)")
-def test_two_builds_of_the_same_code_give_the_same_engine_folder(tmp_path):
-    folders = []
-    for run in ("one", "two"):
-        out = tmp_path / run
-        subprocess.run([sys.executable, str(WEB / "build.py"), "--no-compress", "--out", str(out)], check=True,
-                       capture_output=True)
-        folders.append([p.name for p in (out / "engine").iterdir()])
-    assert folders[0] == folders[1] and len(folders[0]) == 1, folders
-    engine = tmp_path / "one" / "engine" / folders[0][0]
-    wheel = next(engine.glob("formfill-*.whl"))
-    with zipfile.ZipFile(wheel) as z:
+def test_each_engine_layer_changes_only_with_what_is_in_it(tmp_path):
+    repo = _repo_copy(tmp_path / "repo")
+    vendor, app = _layers(repo, tmp_path / "base")
+
+    # the page, its translations and the docs are not in either layer; neither are file times (a fresh checkout)
+    for path, extra in (("README.md", "\n<!-- edit -->\n"), ("formfill/ui/static/app.css", "\n/* edit */\n"),
+                        ("formfill/ui/static/app.js", "\n// edit\n"), ("formfill/ui/static/index.html", "\n<!-- edit -->\n")):
+        with open(repo / path, "a", encoding="utf-8") as f:
+            f.write(extra)
+    words = repo / "formfill" / "ui" / "static" / "i18n" / "pl.json"
+    words.write_text(words.read_text(encoding="utf-8").replace('"FormFill', '"FormFill ', 1), encoding="utf-8")
+    for f in repo.rglob("*"):
+        if f.is_file():
+            os.utime(f, (1_000_000_000, 1_000_000_000))
+    assert _layers(repo, tmp_path / "page") == (vendor, app), "a release of the page keeps both engine layers"
+
+    with open(repo / "formfill" / "lexicon" / "__init__.py", "a", encoding="utf-8") as f:
+        f.write("\n# a change in FormFill's code\n")
+    new_vendor, new_app = _layers(repo, tmp_path / "code")
+    assert new_vendor == vendor and new_app != app, "FormFill's code is in the app layer only"
+    index = (tmp_path / "code" / "index.html").read_text(encoding="utf-8")
+    assert f'content="engine/app/{new_app}/"' in index
+
+    engine = tmp_path / "base" / "engine"
+    assert sorted(p.name for p in (engine / "vendor" / vendor).iterdir() if p.name.startswith("formfill")) == []
+    files = json.loads((engine / "app" / app / "files.json").read_text(encoding="utf-8"))
+    assert files["vendor"] == f"../../vendor/{vendor}/" and {f["layer"] for f in files["prefetch"]} == {"vendor", "app"}
+    assert all((engine / f["layer"] / (vendor if f["layer"] == "vendor" else app) / f["name"]).is_file()
+               for f in files["prefetch"])
+    assert f'"../../vendor/{vendor}/"' in (engine / "app" / app / "worker.js").read_text(encoding="utf-8")
+    with zipfile.ZipFile(next((engine / "app" / app).glob("formfill-*.whl"))) as z:
         names = z.namelist()
         metadata = z.read(next(n for n in names if n.endswith(".dist-info/METADATA")))
     assert not any(n.startswith("formfill/ui/static/") for n in names), "the page comes from web/dist, not the wheel"

@@ -1,18 +1,21 @@
 // FormFill engine worker: Python (Pyodide) with PyMuPDF compiled to WebAssembly, running on this device.
-// It lives in engine/<version>/ next to every file it loads. The page talks to it with
+// It lives in engine/app/<hash>/ with FormFill's own files; Pyodide and the libraries are in engine/vendor/<hash>/
+// (web/build.py writes that path below). The page talks to it with
 //   {id, endpoint: "api/fill" | "api/harvest" | "api/rerender", payload: "<JSON>"}  ->  {type: "reply", id, reply, files}
 // where reply is formfill.ui.bridge's answer and files maps result URLs to bytes (preview pages, the filled PDF).
 "use strict";
-importScripts("pyodide.js");
-
 const here = new URL("./", self.location.href).href;
+const vendor = new URL("__VENDOR__", here).href;
+importScripts(vendor + "pyodide.js");
+
 const started = performance.now();
+const layer = { vendor, app: here };
 
 // Download one file and count its bytes for the progress bar. It lands in the HTTP (and service-worker) cache,
 // so Pyodide's own request for it moments later is served locally. Only data.zip's bytes are kept.
-async function pull(name, onBytes, keep) {
-  const r = await fetch(here + name);
-  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+async function pull(url, onBytes, keep) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   const reader = r.body.getReader();
   const chunks = [];
   for (;;) {
@@ -38,8 +41,8 @@ async function boot() {
   // The packages download while CPython itself starts: on a slow line this overlap saves seconds.
   let data = null;
   const prefetch = Promise.all(files.prefetch.map((f) =>
-    pull(f.name, tick, f.name === files.data).then((blob) => { if (blob) data = blob; })));
-  const pyodide = await loadPyodide({ indexURL: here });
+    pull(layer[f.layer] + f.name, tick, f.name === files.data).then((blob) => { if (blob) data = blob; })));
+  const pyodide = await loadPyodide({ indexURL: vendor });
   mark("core");
   tick(files.core_bytes);
   await prefetch;
@@ -60,11 +63,14 @@ bridge = Bridge(Path("/jobs"))
 `);
   mark("engine");
   const bridge = pyodide.globals.get("bridge");
-  return { pyodide, marks, call: (endpoint, payload) => bridge.call(endpoint, payload) };
+  // every engine file, for the service worker to keep for offline use (each layer in a cache of its own)
+  const urls = [here + "worker.js", here + "files.json",
+    ...files.core.map((n) => vendor + n), ...files.prefetch.map((f) => layer[f.layer] + f.name)];
+  return { pyodide, marks, urls, call: (endpoint, payload) => bridge.call(endpoint, payload) };
 }
 
 const engine = boot().then(
-  (e) => { postMessage({ type: "ready", ms: Math.round(performance.now() - started), marks: e.marks }); return e; },
+  (e) => { postMessage({ type: "ready", ms: Math.round(performance.now() - started), marks: e.marks, urls: e.urls }); return e; },
   (err) => { postMessage({ type: "failed", error: String((err && err.message) || err) }); throw err; },
 );
 

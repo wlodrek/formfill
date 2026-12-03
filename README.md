@@ -220,7 +220,7 @@ On first launch, each launcher checks for Python 3.10+, creates a local `.venv`,
 ├── fonts/                      # Bundled DejaVuSans-Bold.ttf + Bitstream Vera license
 ├── tools/                      # build_wojewoda_manifest.py, parity_check.py
 ├── data/                       # Synthetic input_data.json example
-├── tests/                      # Pytest suite (305 tests)
+├── tests/                      # Pytest suite (306 tests)
 ├── FormFill.sh / FormFill.desktop   # Linux launcher & Freedesktop menu entry
 ├── FormFill.command / app.sh        # macOS launcher
 ├── FormFill.bat                     # Windows launcher

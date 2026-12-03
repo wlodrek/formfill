@@ -1,10 +1,12 @@
 // End-to-end test of the browser build (web/dist) in headless Chrome, served with production headers (web/serve.py).
 //   node web/tests/e2e.mjs   env: CHROME (browser binary), CHROME_FLAGS, PYTHON (default python3), MBPS/RTT (slow link)
 // Checks: the engine starts under the strict CSP; "Try an example" fills the form; an edit re-renders; the filled PDF
-// can be harvested; a reload starts from cache without downloading the engine again; with the server gone the app
-// still opens and fills (service worker). Fails on any console error, page exception or CSP violation.
+// can be harvested; a reload starts from cache without downloading the engine again; a new FormFill release
+// downloads only its app layer (~0.6 MB), never the vendor layer (~20.5 MB); with the server gone the app still
+// opens and fills (service worker). Fails on any console error, page exception or CSP violation.
+// It serves a temporary copy of web/dist (the release step edits that copy; web/dist itself is left as built).
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, cpSync, readFileSync, writeFileSync, renameSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,8 +21,25 @@ const results = { steps: [] };
 const problems = [];
 let server, chrome, ws, profile;
 
+const site = mkdtempSync(join(tmpdir(), "formfill-site-"));
+cpSync(join(web, "dist"), site, { recursive: true });
+const appName = readdirSync(join(site, "engine", "app"))[0];
+const vendorName = readdirSync(join(site, "engine", "vendor"))[0];
+
+// A FormFill release as the next build would make it: a new app folder, the same vendor folder.
+function nextRelease() {
+  const next = appName.slice(0, -4) + "beef";
+  renameSync(join(site, "engine", "app", appName), join(site, "engine", "app", next));
+  for (const name of ["index.html", "sw.js"]) {
+    const path = join(site, name);
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll(appName, next));
+    for (const twin of [".br", ".gz"]) rmSync(path + twin, { force: true });  // the server would send the old text
+  }
+  return next;
+}
+
 function startServer() {
-  const args = [join(web, "serve.py"), "--port", String(port), "--log"];
+  const args = [join(web, "serve.py"), "--port", String(port), "--log", "--root", site];
   if (process.env.MBPS) args.push("--mbps", process.env.MBPS, "--rtt", process.env.RTT || "40");
   server = spawn(PYTHON, args, { stdio: ["ignore", "pipe", "inherit"] });
   server.sent = [];
@@ -160,7 +179,25 @@ try {
   results.warm_ready_ms = warm;
   check(warmEngine.length === 0, "second visit: engine from cache", `${warm} ms, ${bytes(sentSince(mark))} bytes sent`);
 
-  // 6. offline: the server is gone, the service worker serves the app and the engine
+  // 6. a FormFill release: only the app layer is downloaded; the vendor layer comes from the offline cache and
+  //    its cache survives the new service worker, the old app layer's cache does not
+  const cached = (prefix) => `caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("${prefix}")).map(k => caches.open(k).then(c => c.keys().then(r => k + ":" + r.length)))))`;
+  await until(`${cached("formfill-vendor-")}.then(v => v.length === 1 && +v[0].split(":")[1] >= 10)`, "vendor layer cached", 60000);
+  await until(`${cached("formfill-app-")}.then(v => v.length === 1 && +v[0].split(":")[1] >= 4)`, "app layer cached", 60000);
+  const next = nextRelease();
+  mark = server.sent.length;
+  const upd = await openPage();
+  const got = sentSince(mark).filter((s) => s.path.startsWith("engine/") && s.status === 200);
+  const vendorGot = got.filter((s) => s.path.startsWith("engine/vendor/"));
+  const appGot = got.filter((s) => s.path.startsWith(`engine/app/${next}/`));
+  check(vendorGot.length === 0 && appGot.length >= 3, "new FormFill release: only the app layer is downloaded",
+    `${upd} ms, ${(bytes(appGot) / 1e6).toFixed(2)} MB app, ${vendorGot.length} vendor files`);
+  await until(`${cached("formfill-app-")}.then(v => v.length === 1 && v[0].startsWith("formfill-app-${next}:") && +v[0].split(":")[1] >= 4)`, "new app layer cached, old one gone", 60000);
+  const layers = await ev(`${cached("formfill-")}`);
+  check(layers.some((k) => k.startsWith(`formfill-vendor-${vendorName}:`)) && !layers.some((k) => k.includes(appName)),
+    "the vendor cache outlives the release", layers.join(" "));
+
+  // 7. offline: the server is gone, the service worker serves the app and the engine
   await until(`navigator.serviceWorker.controller && caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys())))).then(ls => ls.flat().filter(r => r.url.includes("/engine/")).length >= 10)`, "engine cached for offline", 60000);
   // robots.txt opened in a tab must not become the offline app page
   await send("Page.navigate", { url: `http://127.0.0.1:${port}/robots.txt` });
@@ -184,4 +221,5 @@ try {
   chrome?.kill(); server?.kill();
   await sleep(300);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  try { rmSync(site, { recursive: true, force: true }); } catch {}
 }

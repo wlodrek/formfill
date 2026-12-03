@@ -11,8 +11,10 @@ Nothing here runs on the server: the host only serves files. Layout of web/dist:
     favicon.ico                         for browsers and crawlers that ask for it (the page links static/icon.svg)
     sw.js, manifest.webmanifest         offline use and "install as an app"
     examples/                           the "Try an example" form and its synthetic data
-    engine/<version>/                   Pyodide + PyMuPDF + pydantic + fontTools + FormFill + fonts/templates;
-                                        the folder name is a content hash, so the host can cache it forever
+    engine/vendor/<hash>/               Pyodide + PyMuPDF + pydantic + fontTools (~20.5 MB): changes only with Pyodide
+    engine/app/<hash>/                  FormFill + fonts/templates + the worker (~0.6 MB): changes with FormFill's code
+                                        Folder names are content hashes (reproducible), so the host caches them forever
+                                        and a FormFill release costs a returning visitor ~0.6 MB, not 21 MB.
 
 Every downloaded file is checked against web/engine.lock.json (Pyodide core) or Pyodide's own lock file (wheels).
 Wheels are repacked for the browser (web/repack.py): sources -> .pyc, zips stored so brotli/gzip can compress them.
@@ -263,30 +265,13 @@ def main() -> None:
 
     dist = args.out
     shutil.rmtree(dist, ignore_errors=True)
-    staging = dist / "engine" / "_staging"
-    staging.mkdir(parents=True)
-    for name in CORE + wheels:
-        shutil.copy2(folder / name, staging / name)
-    own = build_formfill_wheel(staging)
-    data = build_data(staging)
     print("repacking wheels (.pyc, stored zips):")
-    repack(staging / "pyodide-lock.json", [staging / w for w in wheels] + [own], keep_source=("fonttools",))
-    shutil.copy2(WEB / "src" / "worker.js", staging / "worker.js")
-
-    core_bytes = sum((staging / n).stat().st_size for n in CORE)
-    prefetch = [{"name": n, "size": (staging / n).stat().st_size} for n in wheels + [own.name, data.name]]
-    files = {
-        "packages": pins["packages"], "formfill": own.name, "data": data.name, "core_bytes": core_bytes,
-        "prefetch": prefetch, "total": core_bytes + sum(p["size"] for p in prefetch),
-    }
-    (staging / "files.json").write_text(json.dumps(files, indent=1) + "\n", encoding="utf-8")
-    version = version_of([p for p in staging.iterdir() if p.is_file()])
-    engine = dist / "engine" / version
-    staging.rename(engine)
+    vendor, vendor_wheels = build_vendor(dist, folder, wheels)
+    app = build_app(dist, vendor, vendor_wheels, pins["packages"])
 
     from formfill import __version__
 
-    (dist / "index.html").write_text(page(f"engine/{version}/", __version__), encoding="utf-8")
+    (dist / "index.html").write_text(page(f"engine/app/{app.name}/", __version__), encoding="utf-8")
     shutil.copytree(STATIC / "i18n", dist / "i18n", ignore=shutil.ignore_patterns(".*"))  # no .DS_Store
     (dist / "static").mkdir()
     for name in ("app.css", "app.js", "i18n.js", "icon.svg", "icon-256.png"):
@@ -305,23 +290,78 @@ def main() -> None:
     shell = sorted(str(p.relative_to(dist)).replace("\\", "/") for p in dist.rglob("*")
                    if p.is_file() and not str(p.relative_to(dist)).startswith("engine/") and not p.name.startswith("."))
     offline = [name for name in shell if name not in NOT_OFFLINE]
-    sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
-    sw = sw.replace('"__VERSION__"', json.dumps(f"{__version__}-{version}"))
-    sw = sw.replace('"__ENGINE__"', json.dumps(f"engine/{version}/"))
-    sw = sw.replace("[/*__SHELL__*/]", json.dumps(["./"] + [s for s in offline if s != "index.html"]))
-    sw = sw.replace("[/*__ENGINE_FILES__*/]", json.dumps(sorted(p.name for p in engine.iterdir())))
-    if re.search(r"__[A-Z_]+__", sw):
-        sys.exit("sw.js: a placeholder was not filled")
+    sw = fill((WEB / "src" / "sw.js").read_text(encoding="utf-8"), {
+        '"__VERSION__"': json.dumps(f"{__version__}-{vendor.name}-{app.name}"),
+        '"__VENDOR__"': json.dumps(vendor.name), '"__APP__"': json.dumps(app.name),
+        "[/*__SHELL__*/]": json.dumps(["./"] + [s for s in offline if s != "index.html"]),
+    }, "sw.js")
     (dist / "sw.js").write_text(sw, encoding="utf-8")
 
     if not args.no_compress:
         compress(dist)
-    raw = sum(p.stat().st_size for p in engine.iterdir() if p.suffix not in (".br", ".gz"))
-    wire = sum(
-        min((q.stat().st_size for q in (p, p.with_name(p.name + ".br"), p.with_name(p.name + ".gz")) if q.exists()))
-        for p in engine.iterdir() if p.suffix not in (".br", ".gz"))
-    print(f"web/dist ready: engine/{version}/ {raw / 1e6:.1f} MB ({wire / 1e6:.1f} MB compressed), "
-          f"{len(shell)} site files")
+    sizes = ", ".join(f"engine/{d.parent.name}/{d.name}/ {_mb(d)}" for d in (vendor, app))
+    print(f"web/dist ready: {sizes}; {len(shell)} site files")
+
+
+def build_vendor(dist: Path, folder: Path, wheels: list[str]) -> tuple[Path, list[str]]:
+    """engine/vendor/<hash>/: Pyodide's core and the wheels FormFill depends on, repacked. Nothing of FormFill."""
+    staging = dist / "engine" / "vendor" / "_staging"
+    staging.mkdir(parents=True)
+    for name in CORE + wheels:
+        shutil.copy2(folder / name, staging / name)
+    repack(staging / "pyodide-lock.json", [staging / w for w in wheels], keep_source=("fonttools",))
+    return _seal(staging), wheels
+
+
+def build_app(dist: Path, vendor: Path, vendor_wheels: list[str], packages: list[str]) -> Path:
+    """engine/app/<hash>/: FormFill's wheel, fonts + templates (data.zip), the worker and the file list.
+
+    The worker loads Pyodide from the vendor folder, whose path is written into it: a new vendor folder (another
+    Pyodide) makes a new app folder too, but a FormFill release never touches the vendor folder.
+    """
+    staging = dist / "engine" / "app" / "_staging"
+    staging.mkdir(parents=True)
+    own = build_formfill_wheel(staging)
+    data = build_data(staging)
+    repack(vendor / "pyodide-lock.json", [own], write_lock=False)
+    rel = f"../../vendor/{vendor.name}/"
+    worker = fill((WEB / "src" / "worker.js").read_text(encoding="utf-8"), {'"__VENDOR__"': json.dumps(rel)}, "worker.js")
+    (staging / "worker.js").write_text(worker, encoding="utf-8")
+    size = lambda d, n: (d / n).stat().st_size  # noqa: E731
+    prefetch = ([{"name": n, "size": size(vendor, n), "layer": "vendor"} for n in vendor_wheels]
+                + [{"name": n, "size": size(staging, n), "layer": "app"} for n in (own.name, data.name)])
+    core_bytes = sum(size(vendor, n) for n in CORE)
+    files = {
+        "vendor": rel, "core": CORE, "packages": packages, "formfill": own.name, "data": data.name,
+        "core_bytes": core_bytes, "prefetch": prefetch, "total": core_bytes + sum(p["size"] for p in prefetch),
+    }
+    (staging / "files.json").write_text(json.dumps(files, indent=1) + "\n", encoding="utf-8")
+    return _seal(staging)
+
+
+def _seal(staging: Path) -> Path:
+    """Rename the staging folder to the hash of what it holds."""
+    target = staging.with_name(version_of([p for p in staging.iterdir() if p.is_file()]))
+    staging.rename(target)
+    return target
+
+
+def fill(text: str, values: dict[str, str], name: str) -> str:
+    for placeholder, value in values.items():
+        if placeholder not in text:
+            sys.exit(f"{name}: no {placeholder} to fill")
+        text = text.replace(placeholder, value)
+    if re.search(r"__[A-Z_]+__", text):
+        sys.exit(f"{name}: a placeholder was not filled")
+    return text
+
+
+def _mb(folder: Path) -> str:
+    files = [p for p in folder.iterdir() if p.suffix not in (".br", ".gz")]
+    raw = sum(p.stat().st_size for p in files)
+    wire = sum(min(q.stat().st_size for q in (p, p.with_name(p.name + ".br"), p.with_name(p.name + ".gz")) if q.exists())
+               for p in files)
+    return f"{raw / 1e6:.1f} MB ({wire / 1e6:.1f} MB compressed)"
 
 
 if __name__ == "__main__":

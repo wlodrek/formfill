@@ -75,7 +75,9 @@ def _record(files: list[tuple[str, bytes]], record_name: str) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
-def repack(lock_path: Path, wheels: list[Path], keep_source: tuple[str, ...] = ()) -> None:
+def repack(lock_path: Path, wheels: list[Path], keep_source: tuple[str, ...] = (), write_lock: bool = True) -> None:
+    """``write_lock``: store the repacked wheels' sha256 in ``lock_path`` (Pyodide's own wheels); FormFill's wheel
+    is not in that file, so its layer only reads it (for Pyodide's Python version)."""
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     pyodide_py = lock["info"]["python"].split(".")[:2]
     same = [str(v) for v in sys.version_info[:2]] == pyodide_py
@@ -90,4 +92,5 @@ def repack(lock_path: Path, wheels: list[Path], keep_source: tuple[str, ...] = (
         if wheel.name in by_file:
             by_file[wheel.name]["sha256"] = hashlib.sha256(wheel.read_bytes()).hexdigest()
         print(f"  {wheel.name}: {before / 1e6:.2f} -> {wheel.stat().st_size / 1e6:.2f} MB{' .pyc' if to_pyc else ''}")
-    lock_path.write_text(json.dumps(lock), encoding="utf-8")
+    if write_lock:
+        lock_path.write_text(json.dumps(lock), encoding="utf-8")
