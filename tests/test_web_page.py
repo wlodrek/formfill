@@ -66,7 +66,7 @@ def test_search_and_link_preview_tags():
 
 def test_crawler_files_ship_and_stay_out_of_the_offline_app():
     build = _build()
-    for name in build.SITE_ONLY:
+    for name in build.SITE_ONLY:  # favicon.ico is generated from the SVG icon
         assert (WEB / "src" / Path(name).name).is_file(), f"{name} is tracked in web/src (CI builds the site too)"
     png = (WEB / "src" / "social-preview.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == (1280, 640)

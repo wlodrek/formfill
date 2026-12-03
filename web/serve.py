@@ -34,7 +34,7 @@ HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 }
 TYPES = {".wasm": "application/wasm", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
-         ".webmanifest": "application/manifest+json", ".whl": "application/zip", ".zip": "application/zip"}
+         ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".whl": "application/zip", ".zip": "application/zip"}
 
 
 def cache_control(rel: str) -> str:

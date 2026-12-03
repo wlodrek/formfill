@@ -7,10 +7,16 @@
 
 The build Python must have Pyodide's minor version (bytecode format); otherwise sources are kept (still works,
 starts slower). Wheels listed in Pyodide's lock file get their new sha256 written there, so its integrity check passes.
+
+Every zip entry is written the same way whatever the build machine (:func:`entry`): a fixed time, plain file
+permissions, Unix as the creating system. A zip then depends on its file names and contents only, so the engine
+folder name (a hash of the files) changes only when the engine really does - not with the build time, a fresh
+``git checkout`` or the build OS - and visitors keep their cached 21 MB across releases that change only the page.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import json
@@ -20,6 +26,17 @@ import zipfile
 from pathlib import Path
 
 SITE = "/lib/python{}.{}/site-packages/"
+# Not SOURCE_DATE_EPOCH (usually the commit time): the engine must not change with a commit that leaves it alone.
+ZIP_TIME = (1980, 1, 1, 0, 0, 0)  # the earliest time a zip can hold
+
+
+def entry(name: str) -> zipfile.ZipInfo:
+    """A zip entry that depends on its name only: fixed time, rw-r--r-- regular file, created on Unix."""
+    info = zipfile.ZipInfo(name, date_time=ZIP_TIME)
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    info.compress_type = zipfile.ZIP_STORED
+    return info
 
 
 def _pyc(source: bytes, name: str) -> bytes:
@@ -30,13 +47,32 @@ def _pyc(source: bytes, name: str) -> bytes:
 
 def _repack(path: Path, to_pyc: bool) -> None:
     tmp = path.with_name(path.name + ".tmp")
+    record_name = None
+    written: list[tuple[str, bytes]] = []
     with zipfile.ZipFile(path) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as dst:
-        for info in src.infolist():
+        for info in src.infolist():  # in the wheel's own order, directories skipped
+            if info.is_dir():
+                continue
             data, name = src.read(info), info.filename
+            if name.endswith(".dist-info/RECORD"):
+                record_name = name  # rewritten last, for the files really in the wheel
+                continue
             if to_pyc and name.endswith(".py") and ".dist-info/" not in name:
                 data, name = _pyc(data, name), name + "c"
-            dst.writestr(zipfile.ZipInfo(name, date_time=info.date_time), data, zipfile.ZIP_STORED)
+            dst.writestr(entry(name), data)
+            written.append((name, data))
+        if record_name:
+            dst.writestr(entry(record_name), _record(written, record_name))
     tmp.replace(path)
+
+
+def _record(files: list[tuple[str, bytes]], record_name: str) -> bytes:
+    """RECORD listing what the wheel holds now (.pyc instead of .py, files left out gone)."""
+    def digest(data: bytes) -> str:
+        return base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+
+    lines = [f"{name},sha256={digest(data)},{len(data)}" for name, data in files] + [f"{record_name},,"]
+    return ("\n".join(lines) + "\n").encode()
 
 
 def repack(lock_path: Path, wheels: list[Path], keep_source: tuple[str, ...] = ()) -> None:

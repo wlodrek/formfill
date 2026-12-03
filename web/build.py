@@ -8,6 +8,7 @@ Nothing here runs on the server: the host only serves files. Layout of web/dist:
     index.html, static/, i18n/          the same UI as `formfill ui` (formfill/ui/static), in web mode, with the
                                         search / link preview tags (title, description, Open Graph, JSON-LD)
     robots.txt, sitemap.xml             for search engines (static/social-preview.png: the link preview image)
+    favicon.ico                         for browsers and crawlers that ask for it (the page links static/icon.svg)
     sw.js, manifest.webmanifest         offline use and "install as an app"
     examples/                           the "Try an example" form and its synthetic data
     engine/<version>/                   Pyodide + PyMuPDF + pydantic + fontTools + FormFill + fonts/templates;
@@ -53,9 +54,10 @@ IMAGE_ALT = "FormFill: a PDF form with comb boxes filled in the browser, nothing
 LOCALES = ("en_US", "pl_PL", "uk_UA", "be_BY", "de_DE", "ru_RU")
 # served for crawlers and link previews only: not part of the offline app (the service worker does not cache them)
 SITE_ONLY = ("robots.txt", "sitemap.xml", "static/social-preview.png")
+NOT_OFFLINE = (*SITE_ONLY, "favicon.ico")  # the page itself links static/icon.svg
 
 sys.path.insert(0, str(WEB))
-from repack import repack  # noqa: E402
+from repack import entry, repack  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -102,30 +104,46 @@ def fetch_engine(pins: dict, cache: Path, update: bool) -> tuple[Path, list[str]
     return folder, sorted(wheels)
 
 
+# In the browser the page, scripts and translations come from web/dist, not from the wheel; the README is only the
+# long description in METADATA. Leaving both out keeps the engine folder when only the page or the docs change.
+BROWSER_DROPS = ("formfill/ui/static/",)
+
+
 def build_formfill_wheel(out: Path) -> Path:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "--disable-pip-version-check",
                         "-w", tmp, str(ROOT)], check=True)
         shutil.rmtree(ROOT / "build", ignore_errors=True)
         wheel = next(Path(tmp).glob("formfill-*.whl"))
-        return Path(shutil.copy2(wheel, out / wheel.name))
+        target = out / wheel.name
+        with zipfile.ZipFile(wheel) as src, zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as dst:
+            for info in src.infolist():
+                if info.is_dir() or info.filename.startswith(BROWSER_DROPS):
+                    continue
+                data = src.read(info)
+                if info.filename.endswith(".dist-info/METADATA"):
+                    data = data.split(b"\n\n", 1)[0] + b"\n"  # the headers; the body is the README
+                dst.writestr(entry(info.filename), data)
+        return target
 
 
 def build_data(out: Path) -> Path:
     """Fonts and curated templates, unpacked at /ff (FORMFILL_HOME) inside the browser."""
     path = out / "data.zip"
+    fonts = sorted(f for f in (ROOT / "fonts").glob("*") if f.is_file() and not f.name.startswith("."))
+    files = [(f, f"fonts/{f.name}") for f in fonts]
+    for manifest in sorted((ROOT / "templates").glob("*/manifest.json")):
+        folder = manifest.parent
+        if folder.name != "cache":
+            files += [(folder / f, f"templates/{folder.name}/{f}") for f in ("manifest.json", "template.pdf")]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
-        for f in sorted((ROOT / "fonts").glob("*")):
-            z.write(f, f"fonts/{f.name}")
-        for manifest in sorted((ROOT / "templates").glob("*/manifest.json")):
-            if manifest.parent.name == "cache":
-                continue
-            for f in ("manifest.json", "template.pdf"):
-                z.write(manifest.parent / f, f"templates/{manifest.parent.name}/{f}")
+        for f, name in files:  # same bytes for the same files: no mtimes (a fresh checkout changes them all)
+            z.writestr(entry(name), f.read_bytes())
     return path
 
 
 def version_of(files: list[Path]) -> str:
+    """The engine folder name: a hash of the files' names and contents (never their times or paths)."""
     h = hashlib.sha256()
     for f in sorted(files, key=lambda p: p.name):
         h.update(f.name.encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
@@ -189,6 +207,21 @@ def icons(svg: Path, out: Path) -> None:
         for px in (192, 512):
             zoom = px / page.rect.width
             page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=True).save(out / f"icon-{px}.png")
+
+
+def favicon(svg: Path, target: Path, px: int = 48) -> None:
+    """/favicon.ico: browsers ask for it on pages without an icon link (robots.txt opened in a tab), and so do
+    crawlers. An ICO holding one PNG image (supported by every current browser)."""
+    import struct
+
+    import pymupdf
+
+    with pymupdf.open(svg) as doc:
+        zoom = px / doc[0].rect.width
+        png = doc[0].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=True).tobytes("png")
+    header = struct.pack("<HHH", 0, 1, 1)  # reserved, type 1 = icon, one image
+    directory = struct.pack("<BBBBHHII", px, px, 0, 0, 1, 32, len(png), 6 + 16)
+    target.write_bytes(header + directory + png)
 
 
 def compress(dist: Path) -> None:
@@ -260,6 +293,7 @@ def main() -> None:
         shutil.copy2(STATIC / name, dist / "static" / name)
     shutil.copy2(WEB / "src" / "engine.js", dist / "static" / "engine.js")
     icons(STATIC / "icon.svg", dist / "static")
+    favicon(STATIC / "icon.svg", dist / "favicon.ico")
     shutil.copy2(WEB / "src" / "manifest.webmanifest", dist / "manifest.webmanifest")
     for name in SITE_ONLY:
         shutil.copy2(WEB / "src" / Path(name).name, dist / name)
@@ -270,7 +304,7 @@ def main() -> None:
 
     shell = sorted(str(p.relative_to(dist)).replace("\\", "/") for p in dist.rglob("*")
                    if p.is_file() and not str(p.relative_to(dist)).startswith("engine/") and not p.name.startswith("."))
-    offline = [name for name in shell if name not in SITE_ONLY]
+    offline = [name for name in shell if name not in NOT_OFFLINE]
     sw = (WEB / "src" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace('"__VERSION__"', json.dumps(f"{__version__}-{version}"))
     sw = sw.replace('"__ENGINE__"', json.dumps(f"engine/{version}/"))

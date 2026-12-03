@@ -114,7 +114,8 @@ try {
     return { title: document.title, desc: m("description").length, image: m("og:image"), card: m("twitter:card"),
       canonical: document.querySelector('link[rel="canonical"]')?.href, ld: ld["@type"] + " " + ld.softwareVersion,
       version: m("formfill-version"), img, robots: await get("robots.txt"), sitemap: await get("sitemap.xml"),
-      offline: /social-preview|robots[.]txt|sitemap[.]xml/.test(shell) };
+      ico: await fetch("favicon.ico").then(async r => ({ s: r.status, head: [...new Uint8Array(await r.arrayBuffer(), 0, 4)].join(",") })),
+      offline: /social-preview|robots[.]txt|sitemap[.]xml|favicon/.test(shell) };
   })()`);
   check(seo.title.startsWith("FormFill — ") && seo.desc >= 120 && seo.desc <= 160 && seo.canonical === "https://formfill.help/",
     "search: title, description, canonical", `${seo.title} · ${seo.desc} chars`);
@@ -123,7 +124,8 @@ try {
   check(seo.ld === "WebApplication " + seo.version, "JSON-LD data block parsed (no CSP violation: it never runs)", seo.ld);
   check(seo.robots.s === 200 && seo.robots.text.includes("Disallow: /engine/") && seo.sitemap.s === 200
     && seo.sitemap.t.includes("xml") && seo.sitemap.text.includes("<loc>https://formfill.help/</loc>"), "robots.txt and sitemap.xml");
-  check(!seo.offline, "preview image, robots.txt, sitemap.xml: not in the offline cache list");
+  check(seo.ico.s === 200 && seo.ico.head === "0,0,1,0", "favicon.ico served (an ICO)");
+  check(!seo.offline, "preview image, robots.txt, sitemap.xml, favicon.ico: not in the offline cache list");
 
   // 2. "Try an example": the wojewoda form with synthetic data
   await ev(`document.getElementById("example").click(), 1`);
