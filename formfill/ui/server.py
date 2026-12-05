@@ -2,7 +2,9 @@
 
 Binds to 127.0.0.1 by default. Requests must carry a local Host header (DNS-rebinding guard) and API
 calls must be ``application/json`` (a foreign web page cannot send that cross-origin without CORS,
-which this server never grants). Jobs (filled PDFs, previews) are written under ``output/ui-jobs``.
+which this server never grants) from the page's own origin when the browser names one. The page runs under a
+strict Content-Security-Policy, so text from a PDF or a profile can only ever be shown, never run. Error replies
+name files without their folders. Jobs (filled PDFs, previews) are written under ``output/ui-jobs``.
 
 Headless use (server, Docker, WSL): ``--host`` binds another address on purpose. There is no login,
 so anyone who can reach that address can use the app and see its jobs: the start-up line says so.
@@ -33,7 +35,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from formfill import __version__
 from formfill.auto.pipeline import Prepared, binder_for, extract, prepare, render, scanned_warning
@@ -47,10 +49,16 @@ from formfill.render.base import get_backend
 
 MAX_UPLOAD = 40 * 1024 * 1024
 PREVIEW_DPI = 110
-_JOB_ID = re.compile(r"^[0-9a-f]{16}$")
+_JOB_ID = re.compile(r"[0-9a-f]{16}")
 _ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 WILDCARD = {"0.0.0.0", "::", ""}
+# the page's own files only: no inline script or style, nothing from elsewhere, never framed (clickjacking)
+PAGE_CSP = ("default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; "
+            "form-action 'none'; frame-ancestors 'none'")
+PAGE_HEADERS = {"Content-Security-Policy": PAGE_CSP, "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"}
+# an absolute path (POSIX or Windows) of two or more parts, not inside a word, a URL or a relative path
+_ABS_PATH = re.compile(r"(?<![\w.:/\\])(?:[A-Za-z]:)?(?:[\\/][^\s'\"\\/:]+){2,}[\\/]?")
 
 
 @dataclass
@@ -121,7 +129,7 @@ class App:
 
     def job(self, job_id: str) -> Job:
         with self.lock:
-            job = self.jobs.get(job_id) if _JOB_ID.match(job_id) else None
+            job = self.jobs.get(job_id) if _JOB_ID.fullmatch(job_id) else None
         if job is None:
             raise FormFillError(Msg("srv.job_missing", "job not found - fill the document again"))
         return job
@@ -181,7 +189,25 @@ def _decode_pdf(data: Any) -> bytes:
         raise FormFillError(Msg("srv.bad_upload", "the PDF was damaged in transfer")) from None
     if not pdf.startswith(b"%PDF"):
         raise FormFillError(Msg("srv.not_pdf", "this is not a PDF file"))
+    if len(pdf) > MAX_UPLOAD:  # the same limit in the browser build, where no HTTP layer counts the bytes
+        raise FormFillError(Msg("srv.too_large", f"file larger than {MAX_UPLOAD >> 20} MB", mb=MAX_UPLOAD >> 20))
+    _check_opens(pdf)
     return pdf
+
+
+def _check_opens(pdf: bytes) -> None:
+    """A damaged or password-protected PDF gets a plain answer instead of the PDF library's error."""
+    import pymupdf
+
+    try:
+        with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+            locked, pages = doc.needs_pass, doc.page_count
+    except (RuntimeError, ValueError):  # pymupdf.FileDataError is a RuntimeError
+        locked, pages = False, 0
+    if locked:
+        raise FormFillError(Msg("srv.encrypted_pdf", "this PDF is protected with a password"))
+    if pages == 0:
+        raise FormFillError(Msg("srv.damaged_pdf", "this PDF is damaged and cannot be opened"))
 
 
 def _result_json(job: Job, pdf_path: Path, fields: list[dict[str, Any]], pages: list[int], *, source: str,
@@ -225,21 +251,33 @@ def _result_json(job: Job, pdf_path: Path, fields: list[dict[str, Any]], pages: 
 
 def download_name(title: str, suffix: str) -> str:
     """File name for a download, derived from the form title (Unicode kept, anything else becomes ``_``)."""
-    return (re.sub(r"[^\w.-]+", "_", title)[:60].strip("_") or "form") + suffix
+    return (re.sub(r"[^\w.-]+", "_", title)[:60].strip("_.") or "form") + suffix  # no hidden '.name' file
 
 
 def _filename(title: str, suffix: str) -> str:
     """``Content-Disposition`` value with an ASCII fallback and the UTF-8 name (RFC 6266)."""
     raw_name = download_name(title, "")
     ascii_name = re.sub(r"[^a-zA-Z0-9_.-]+", "_", unicodedata.normalize("NFKD", raw_name).encode("ascii", "ignore")
-                        .decode("ascii")).strip("_") or "form"
+                        .decode("ascii")).strip("_.") or "form"
     return f'attachment; filename="{ascii_name}{suffix}"; filename*=UTF-8\'\'{quote(raw_name + suffix)}'
+
+
+def hide_paths(text: str) -> str:
+    """``/Users/anna/forms/tax.pdf`` -> ``…/tax.pdf``: what went wrong, without the folders of the computer."""
+    return _ABS_PATH.sub(lambda m: "…/" + re.split(r"[\\/]", m[0].rstrip("\\/"))[-1], text)
 
 
 def _error(exc: Exception) -> dict[str, Any]:
     message = exc.args[0] if exc.args else str(exc)
     out = as_json(message)
-    return {"error": str(exc), "code": out["code"], "params": out["params"]}
+    params = {k: hide_paths(v) if isinstance(v, str) else v for k, v in (out["params"] or {}).items()}
+    return {"error": hide_paths(str(exc)), "code": out["code"], "params": params}
+
+
+def internal_error(exc: Exception) -> dict[str, Any]:
+    """An unexpected failure as the page shows it (``srv.internal``)."""
+    detail = hide_paths(f"{type(exc).__name__}: {exc}")
+    return {"error": detail, "code": "srv.internal", "params": {"detail": detail}}
 
 
 # --------------------------------------------------------------------------- HTTP
@@ -257,6 +295,7 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
 
     class Handler(BaseHTTPRequestHandler):
         server_version = f"formfill/{__version__}"
+        timeout = 120  # a client that announces a body and never sends it does not hold a thread forever
 
         def log_message(self, fmt: str, *args: Any) -> None:  # keep the terminal quiet
             pass
@@ -266,12 +305,19 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
             host = raw[1:].split("]", 1)[0] if raw.startswith("[") else raw.rsplit(":", 1)[0]
             return not allowed or host in allowed
 
+        def _same_origin(self) -> bool:
+            """A browser names the page that sends a POST: it must be this app (any other site, ``null``: no)."""
+            origin = self.headers.get("Origin")
+            if origin is None:  # not a browser (curl, scripts); the Host and JSON checks still apply
+                return True
+            return urlsplit(origin).netloc.lower() == (self.headers.get("Host") or "").strip().lower()
+
         def do_GET(self) -> None:  # noqa: N802
             if not self._local():
                 return self._send(HTTPStatus.FORBIDDEN, b"forbidden", "text/plain")
             path = self.path.split("?", 1)[0]
             if path == "/":
-                return self._send(HTTPStatus.OK, index, "text/html; charset=utf-8")
+                return self._send(HTTPStatus.OK, index, "text/html; charset=utf-8", PAGE_HEADERS)
             if path == "/api/status":
                 return self._json(HTTPStatus.OK, app.status())
             if path in ("/static/i18n.js", "/static/app.js"):
@@ -306,11 +352,16 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
             self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
 
         def do_POST(self) -> None:  # noqa: N802
-            if not self._local():
+            if not self._local() or not self._same_origin():
                 return self._send(HTTPStatus.FORBIDDEN, b"forbidden", "text/plain")
             if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
                 return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "expected application/json", "code": "srv.media_type"})
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if length < 0:  # rfile.read(-1) would read until the client hangs up
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": "malformed request", "code": "srv.bad_json"})
             if length > MAX_UPLOAD * 4 // 3 + 4096:
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
                                   {"error": "file larger than 40 MB", "code": "srv.too_large", "params": {"mb": 40}})
@@ -318,7 +369,7 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
                 payload = json.loads(self.rfile.read(length) or b"{}")
                 if not isinstance(payload, dict):
                     raise ValueError("payload must be an object")
-            except ValueError:
+            except (ValueError, RecursionError):  # '[[[[…' nests deeper than the JSON parser goes
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": "malformed JSON", "code": "srv.bad_json"})
             routes = {"/api/fill": app.fill, "/api/harvest": app.harvest, "/api/rerender": app.rerender}
             handler = routes.get(self.path)
@@ -329,9 +380,7 @@ def make_handler(app: App, allowed_hosts: set[str] | None = None) -> type[BaseHT
             except FormFillError as exc:
                 self._json(HTTPStatus.UNPROCESSABLE_ENTITY, _error(exc))
             except Exception as exc:  # surface unexpected failures to the UI instead of a dead socket
-                self._json(HTTPStatus.INTERNAL_SERVER_ERROR,
-                           {"error": f"{type(exc).__name__}: {exc}", "code": "srv.internal",
-                            "params": {"detail": f"{type(exc).__name__}: {exc}"}})
+                self._json(HTTPStatus.INTERNAL_SERVER_ERROR, internal_error(exc))
 
         def _json(self, status: HTTPStatus, payload: Any) -> None:
             self._send(status, json.dumps(payload, ensure_ascii=False).encode(), "application/json; charset=utf-8")
@@ -421,4 +470,4 @@ def serve(port: int = 8765, open_browser: bool = True, host: str = "127.0.0.1") 
         server.server_close()
 
 
-__all__ = ["App", "allowed_hosts_for", "launch_browser", "make_server", "serve"]
+__all__ = ["App", "allowed_hosts_for", "hide_paths", "internal_error", "launch_browser", "make_server", "serve"]

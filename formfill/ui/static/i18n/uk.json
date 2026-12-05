@@ -118,6 +118,8 @@
  "msg.srv.no_pdf": "PDF-файл не передано",
  "msg.srv.bad_upload": "PDF пошкоджено під час передавання",
  "msg.srv.not_pdf": "це не PDF-файл",
+ "msg.srv.damaged_pdf": "цей PDF пошкоджений і не відкривається: завантажте його ще раз із джерела",
+ "msg.srv.encrypted_pdf": "цей PDF захищений паролем: збережіть або надрукуйте його як новий PDF без пароля і спробуйте ще раз",
  "msg.srv.too_large": "файл більший за {mb} МБ",
  "msg.srv.bad_json": "некоректний запит",
  "msg.srv.media_type": "очікується application/json",

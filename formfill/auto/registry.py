@@ -9,15 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import formfill
-
-_PACKAGE_ROOT = Path(formfill.__file__).resolve().parents[1]
-
-
-def home() -> Path:
-    """Project root holding ``templates/`` and ``fonts/`` (override with FORMFILL_HOME)."""
-    env = os.environ.get("FORMFILL_HOME")
-    return Path(env).expanduser().resolve() if env else _PACKAGE_ROOT
+from formfill.paths import fonts_dir, home
 
 
 class TemplateRegistry:
@@ -60,7 +52,7 @@ class TemplateRegistry:
 
     def font_for(self, manifest_dir: Path) -> str:
         """Font path relative to a manifest directory."""
-        font = home() / "fonts" / "DejaVuSans-Bold.ttf"
+        font = fonts_dir() / "DejaVuSans-Bold.ttf"
         try:  # both sides resolved: a symlinked folder (macOS /var -> /private/var) would point the path astray
             return Path(os.path.relpath(font, manifest_dir.resolve())).as_posix()
         except ValueError:  # Windows: the cache and FormFill on different drives (C: / D:) - no relative path exists

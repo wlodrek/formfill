@@ -20,7 +20,7 @@ blob: URLs in the page (download, previews)
 python web/build.py          # -> web/dist  (Python 3.13 = Pyodide's: wheels ship as .pyc, faster start)
 python web/serve.py          # http://127.0.0.1:8780/ with the production headers below
 python web/serve.py --mbps 20 --rtt 60    # the first visit as on a slow line
-node web/tests/e2e.mjs       # headless Chrome: CSP, example fill, edit, harvest, cache, offline
+node web/tests/e2e.mjs       # headless Chrome: CSP, example fill, edit, harvest, hostile input, cache, offline
 ```
 
 `web/build.py` downloads Pyodide once into `web/.cache/` and verifies every file: the core against

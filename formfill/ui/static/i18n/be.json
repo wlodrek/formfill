@@ -118,6 +118,8 @@
  "msg.srv.no_pdf": "PDF-файл не перададзены",
  "msg.srv.bad_upload": "PDF пашкоджаны пры перадачы",
  "msg.srv.not_pdf": "гэта не PDF-файл",
+ "msg.srv.damaged_pdf": "гэты PDF пашкоджаны і не адкрываецца: спампуйце яго яшчэ раз з крыніцы",
+ "msg.srv.encrypted_pdf": "гэты PDF абаронены паролем: захавайце або надрукуйце яго як новы PDF без пароля і паспрабуйце зноў",
  "msg.srv.too_large": "файл большы за {mb} МБ",
  "msg.srv.bad_json": "некарэктны запыт",
  "msg.srv.media_type": "чакаецца application/json",

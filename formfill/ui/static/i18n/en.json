@@ -116,6 +116,8 @@
  "msg.srv.no_pdf": "no PDF file was sent",
  "msg.srv.bad_upload": "the PDF was damaged in transfer",
  "msg.srv.not_pdf": "this is not a PDF file",
+ "msg.srv.damaged_pdf": "this PDF is damaged and cannot be opened: download it again from its source",
+ "msg.srv.encrypted_pdf": "this PDF is protected with a password: save or print it as a new PDF without the password and try again",
  "msg.srv.too_large": "the file is larger than {mb} MB",
  "msg.srv.bad_json": "malformed request",
  "msg.srv.media_type": "application/json expected",

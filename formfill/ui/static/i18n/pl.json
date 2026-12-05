@@ -118,6 +118,8 @@
  "msg.srv.no_pdf": "nie przesłano pliku PDF",
  "msg.srv.bad_upload": "PDF uszkodzony podczas przesyłania",
  "msg.srv.not_pdf": "to nie jest plik PDF",
+ "msg.srv.damaged_pdf": "ten plik PDF jest uszkodzony i nie da się go otworzyć: pobierz go ponownie ze źródła",
+ "msg.srv.encrypted_pdf": "ten plik PDF jest chroniony hasłem: zapisz lub wydrukuj go jako nowy PDF bez hasła i spróbuj ponownie",
  "msg.srv.too_large": "plik większy niż {mb} MB",
  "msg.srv.bad_json": "nieprawidłowe zapytanie",
  "msg.srv.media_type": "oczekiwano application/json",

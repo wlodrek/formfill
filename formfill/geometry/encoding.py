@@ -46,6 +46,8 @@ READ_FLAGS = pymupdf.TEXTFLAGS_RAWDICT & ~getattr(pymupdf, "TEXT_CID_FOR_UNKNOWN
 MAC_ASCII = range(3, 98)  # Macintosh standard glyph order: glyph 3 = U+0020 ... glyph 97 = U+007E
 MAX_MAC_SUBSET = 400  # full fonts in their designer's order have thousands of glyphs; Mac-order subsets ~260
 UNKNOWN = "�"
+CODES = 0x10000  # Identity-H: two-byte codes, so a font has at most 65 536 of them
+CMAP_BUDGET = 4 * CODES  # entries one ToUnicode map may write: a real one writes each code once
 
 
 @dataclass
@@ -304,6 +306,7 @@ def _cid_fonts(doc: pymupdf.Document) -> list[_CIDFont]:
             cid_to_gid = None
             if kind_map == "xref":
                 raw = doc.xref_stream(_ref(value))
+                raw = raw[:2 * CODES]
                 cid_to_gid = {i // 2: int.from_bytes(raw[i:i + 2], "big") for i in range(0, len(raw) - 1, 2)}
             kind_tu, tu = doc.xref_get_key(xref, "ToUnicode")
             to_unicode = _parse_cmap(doc.xref_stream(_ref(tu))) if kind_tu == "xref" else {}
@@ -329,22 +332,34 @@ def _hex_text(h: str) -> str:
 
 
 def _parse_cmap(raw: bytes | None) -> dict[int, str]:
-    """``bfchar`` / ``bfrange`` entries of a ToUnicode CMap (all three bfrange forms)."""
+    """``bfchar`` / ``bfrange`` entries of a ToUnicode CMap (all three bfrange forms).
+
+    The map comes from the PDF, so it is read within bounds: codes beyond two bytes are skipped, a range never
+    steps past U+10FFFF, and the whole map writes at most ``CMAP_BUDGET`` entries (a few hundred ranges of 65 536
+    codes each would otherwise keep the page busy for minutes)."""
     text = (raw or b"").decode("latin-1")
     out: dict[int, str] = {}
+    budget = CMAP_BUDGET
     for block in re.findall(r"beginbfchar(.*?)endbfchar", text, re.S):
         for src, dst in re.findall(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]*)>", block):
-            out[int(src, 16)] = _hex_text(dst)
+            if (code := int(src, 16)) < CODES and budget > 0:
+                out[code], budget = _hex_text(dst), budget - 1
     for block in re.findall(r"beginbfrange(.*?)endbfrange", text, re.S):
         for lo, hi, rest in re.findall(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(\[[^\]]*\]|<[0-9A-Fa-f]*>)", block):
-            lo_i, hi_i = int(lo, 16), int(hi, 16)
+            lo_i, hi_i = int(lo, 16), min(int(hi, 16), CODES - 1)
+            if lo_i > hi_i or budget <= 0:
+                continue
             if rest.startswith("["):
-                for i, dst in enumerate(re.findall(r"<([0-9A-Fa-f]*)>", rest)):
+                for i, dst in enumerate(re.findall(r"<([0-9A-Fa-f]*)>", rest)[:min(hi_i - lo_i + 1, budget)]):
                     out[lo_i + i] = _hex_text(dst)
+                    budget -= 1
             else:
                 first = _hex_text(rest[1:-1])
-                for i, cid in enumerate(range(lo_i, min(hi_i, lo_i + 0xFFFF) + 1)):
-                    out[cid] = first[:-1] + chr(ord(first[-1]) + i) if first else ""
+                last = ord(first[-1]) if first else 0
+                count = min(hi_i - lo_i + 1, budget, 0x110000 - last)
+                for i in range(count):
+                    out[lo_i + i] = first[:-1] + chr(last + i) if first else ""
+                budget -= count
     return out
 
 

@@ -116,6 +116,8 @@
  "msg.srv.no_pdf": "keine PDF-Datei gesendet",
  "msg.srv.bad_upload": "PDF bei der Übertragung beschädigt",
  "msg.srv.not_pdf": "das ist keine PDF-Datei",
+ "msg.srv.damaged_pdf": "diese PDF-Datei ist beschädigt und lässt sich nicht öffnen: laden Sie sie erneut von der Quelle herunter",
+ "msg.srv.encrypted_pdf": "diese PDF-Datei ist mit einem Passwort geschützt: speichern oder drucken Sie sie als neue PDF ohne Passwort und versuchen Sie es erneut",
  "msg.srv.too_large": "Datei größer als {mb} MB",
  "msg.srv.bad_json": "fehlerhafte Anfrage",
  "msg.srv.media_type": "application/json erwartet",

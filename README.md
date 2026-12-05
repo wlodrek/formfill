@@ -220,7 +220,7 @@ On first launch, each launcher checks for Python 3.10+, creates a local `.venv`,
 ├── fonts/                      # Bundled DejaVuSans-Bold.ttf + Bitstream Vera license
 ├── tools/                      # build_wojewoda_manifest.py, parity_check.py
 ├── data/                       # Synthetic input_data.json example
-├── tests/                      # Pytest suite (306 tests)
+├── tests/                      # Pytest suite (387 tests)
 ├── FormFill.sh / FormFill.desktop   # Linux launcher & Freedesktop menu entry
 ├── FormFill.command / app.sh        # macOS launcher
 ├── FormFill.bat                     # Windows launcher
@@ -280,7 +280,7 @@ Details, the hosting contract (headers, caching) and an nginx example: [`web/REA
 ## 🌐 Local Web UI & HTTP API
 
 Built on Python's stdlib `ThreadingHTTPServer`:
-- **Security:** Binds to `127.0.0.1` by default, enforces local `Host` checks (DNS-rebinding protection), requires `Content-Type: application/json` on mutations, sets zero CORS headers, and encodes downloads with RFC 6266 / RFC 5987.
+- **Security:** Binds to `127.0.0.1` by default, enforces local `Host` checks (DNS-rebinding protection), rejects POSTs from any other `Origin`, requires `Content-Type: application/json` and a valid, bounded body on mutations, sets zero CORS headers, serves the page under a strict Content-Security-Policy (no inline script, never framed), names files without their folders in error replies, and encodes downloads with RFC 6266 / RFC 5987. Manifests can only use a blank PDF from their own folder and fonts from there or `fonts/`. Hostile input (markup in a PDF, a file name or a profile, broken or locked PDFs, booby-trapped ToUnicode maps) is covered by `tests/test_security.py` and the browser e2e.
 
 | Method | Route | Description |
 |---|---|---|

@@ -3,7 +3,8 @@
 // Checks: the engine starts under the strict CSP; "Try an example" fills the form; an edit re-renders; the filled PDF
 // can be harvested; a reload starts from cache without downloading the engine again; a new FormFill release
 // downloads only its app layer (~0.6 MB), never the vendor layer (~20.5 MB); with the server gone the app still
-// opens and fills (service worker). Fails on any console error, page exception or CSP violation.
+// opens and fills (service worker). A hostile PDF (markup in its text, metadata and file name) and a hostile profile
+// are shown as text: nothing runs, nothing is injected. Fails on any console error, page exception or CSP violation.
 // It serves a temporary copy of web/dist (the release step edits that copy; web/dist itself is left as built).
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, existsSync, cpSync, readFileSync, writeFileSync, renameSync, readdirSync } from "node:fs";
@@ -51,6 +52,22 @@ function startServer() {
   });
 }
 const sentSince = (mark) => server.sent.slice(mark);
+
+// A one-page form written by hand: its label, /Title and /Author are markup that would run if the page used HTML.
+const XSS = `"><img src=x onerror=window.__xss=1><script>window.__xss=2</script><svg onload=window.__xss=3>`;
+function poisonedPdf() {
+  const str = (t) => "(" + t.replace(/[\\()]/g, (c) => "\\" + c) + ")";
+  const content = `BT /F1 11 Tf 60 742 Td ${str("<svg onload=window.__xss=4> Nazwisko:")} Tj ET\n0.5 w 260 740 m 520 740 l S\n`;
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${content.length} >>\nstream\n${content}endstream`, `<< /Title ${str(XSS)} /Author ${str(XSS)} >>`];
+  let pdf = "%PDF-1.4\n";
+  const at = objs.map((o, i) => { const n = pdf.length; pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; return n; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + at.map((n) => String(n).padStart(10, "0") + " 00000 n \n").join("");
+  return pdf + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+}
 const bytes = (list, pred = () => true) => list.filter(pred).reduce((n, s) => n + s.bytes, 0);
 
 async function connect() {
@@ -170,6 +187,28 @@ try {
   await until(settled + ` && !document.getElementById("r-use").classList.contains("hidden")`, "harvest");
   const found = await ev(`document.querySelectorAll(".field").length`);
   check(found >= 40, "harvest reads the values back", `${found} values`);
+
+  // 4b. hostile input: markup in the PDF (text, /Title, /Author), its file name, the typed data and a profile
+  const injected = `document.querySelectorAll('img[src="x"], img[src$="/x"], #result script, #fields script, #status script, svg[onload], [onerror], [onload]').length`;
+  await ev(`(() => { document.getElementById("tab-fill").click(); window.FormFillUI.fill(${JSON.stringify("Nazwisko: " + XSS)});
+    window.FormFillUI.open(new File([${JSON.stringify(poisonedPdf())}], ${JSON.stringify(XSS + ".pdf")}, { type: "application/pdf" })); return 1; })()`);
+  await until(settled + ` && document.getElementById("fname").textContent.includes("<script>")`, "hostile PDF filled");
+  const hostile = await ev(`(() => ({ ran: window.__xss ?? null, injected: ${injected},
+    label: document.getElementById("result").textContent.includes("<svg onload=window.__xss=4>"),
+    value: [...document.querySelectorAll(".field input")].some(i => i.value === ${JSON.stringify(XSS)}),
+    fname: document.getElementById("fname").textContent === ${JSON.stringify(XSS + ".pdf")},
+    dl: document.getElementById("r-download").getAttribute("download") || "" }))()`);
+  check(hostile.ran === null && hostile.injected === 0, "hostile PDF, file name and data: nothing runs, nothing injected");
+  check(hostile.label && hostile.value && hostile.fname, "…and all of it is shown as plain text",
+    `label ${hostile.label}, value ${hostile.value}, file name ${hostile.fname}`);
+  check(/^[\w.-]+$/.test(hostile.dl) && !hostile.dl.startsWith("."), "download name from a hostile title is clean", hostile.dl);
+  await ev(`(() => { const dt = new DataTransfer();
+    dt.items.add(new File([JSON.stringify({ formfill_profile: 1, source: { title: ${JSON.stringify(XSS)} } })], "p.json", { type: "application/json" }));
+    document.getElementById("drop").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true })); return 1; })()`);
+  await until(`document.getElementById("status").textContent.includes(${JSON.stringify(XSS)})`, "hostile profile loaded");
+  await ev(`document.getElementById("tab-harvest").click(), 1`);  // the same file read back (and no unsaved work)
+  await until(settled + ` && !document.getElementById("r-use").classList.contains("hidden")`, "hostile PDF harvested");
+  check(await ev(`window.__xss === undefined && ${injected} === 0`), "hostile profile and harvest: nothing runs, nothing injected");
 
   // 5. second visit: from cache, the engine is not downloaded again
   await until(`navigator.serviceWorker.controller !== null || true`, "sw");

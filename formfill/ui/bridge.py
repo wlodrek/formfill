@@ -25,7 +25,7 @@ from typing import Any
 from formfill.auto.registry import TemplateRegistry
 from formfill.binder import HeuristicBinder
 from formfill.errors import FormFillError
-from formfill.ui.server import App, _error, download_name
+from formfill.ui.server import App, _error, download_name, internal_error
 
 
 class Bridge:
@@ -49,7 +49,7 @@ class Bridge:
             body = json.loads(payload or "{}")
             if not isinstance(body, dict):
                 raise ValueError("payload must be an object")
-        except ValueError:
+        except (ValueError, RecursionError):
             return {"ok": False, "status": 400, "error": "malformed JSON", "code": "srv.bad_json"}
         body.pop("allow_cloud", None)
         try:
@@ -57,8 +57,7 @@ class Bridge:
         except FormFillError as exc:
             return {"ok": False, "status": 422, **_error(exc)}
         except Exception as exc:  # the page shows it like the server's 500, the worker keeps running
-            detail = f"{type(exc).__name__}: {exc}"
-            return {"ok": False, "status": 500, "error": detail, "code": "srv.internal", "params": {"detail": detail}}
+            return {"ok": False, "status": 500, **internal_error(exc)}
 
         job = self.app.job(result["job"])
         files = {page["url"]: str(job.dir / f"page_{page['n']}.png") for page in result["pages"]}

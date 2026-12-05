@@ -26,6 +26,7 @@ from formfill.manifest.models import (
 )
 from formfill.layout.transforms import TRANSFORMS
 from formfill.manifest.patterns import compile_pattern
+from formfill.paths import fonts_dir, inside
 
 
 @dataclass(frozen=True)
@@ -151,6 +152,8 @@ def compile_manifest(manifest: Manifest, manifest_path: Path) -> CompiledTemplat
                     issues.append(Issue(where, f"format uses {sorted(unknown)} not captured by pattern"))
 
     template_pdf = (base / manifest.template.source.file).resolve()
+    if not inside(template_pdf, base):
+        issues.append(Issue("template.source.file", "the blank PDF must be in the manifest's folder"))
     if issues:
         raise ManifestError(issues)
     return CompiledTemplate(manifest=manifest, manifest_path=manifest_path, template_pdf=template_pdf, styles=styles)
@@ -190,6 +193,9 @@ def _resolve_styles(specs: dict[str, StyleSpec], base: Path, issues: list[Issue]
             issues.append(Issue(f"styles.{name}", f"missing {missing} (directly or via 'extends')"))
             continue
         font = (base / merged.pop("font")).resolve()
+        if not inside(font, base, fonts_dir()):
+            issues.append(Issue(f"styles.{name}", f"font {font.name!r} is outside the manifest's folder and fonts/"))
+            continue
         if not font.is_file():
             issues.append(Issue(f"styles.{name}", f"font file not found: {font}"))
             continue
