@@ -120,6 +120,8 @@
  "msg.srv.not_pdf": "to nie jest plik PDF",
  "msg.srv.damaged_pdf": "ten plik PDF jest uszkodzony i nie da się go otworzyć: pobierz go ponownie ze źródła",
  "msg.srv.encrypted_pdf": "ten plik PDF jest chroniony hasłem: zapisz lub wydrukuj go jako nowy PDF bez hasła i spróbuj ponownie",
+ "msg.srv.too_many_pages": "liczba stron tego pliku PDF: {pages}, FormFill przyjmuje formularze do {max} stron: zapisz strony formularza jako osobny PDF i spróbuj ponownie",
+ "msg.srv.oversized_pdf": "ten plik PDF rozpakowuje się do znacznie większej ilości danych niż jakikolwiek formularz: może być uszkodzony lub przygotowany, by przeciążać programy. Użyj kopii z oficjalnego źródła formularza",
  "msg.srv.too_large": "plik większy niż {mb} MB",
  "msg.srv.bad_json": "nieprawidłowe zapytanie",
  "msg.srv.media_type": "oczekiwano application/json",

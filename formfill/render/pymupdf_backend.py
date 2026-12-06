@@ -13,6 +13,8 @@ import pymupdf
 from formfill.errors import BackendError
 from formfill.layout.plan import RenderPlan
 
+MAX_PREVIEW_PIXELS = 40_000_000  # one preview image (~120 MB as RGB in memory); A0 at 144 dpi is 32 M
+
 
 def _rgb(hex_color: str) -> tuple[float, float, float]:
     h = hex_color.lstrip("#")
@@ -61,6 +63,9 @@ class PyMuPDFBackend:
         with pymupdf.open(pdf) as doc:
             for number in pages or range(1, doc.page_count + 1):
                 target = out_dir / f"page_{number}.png"
-                doc[number - 1].get_pixmap(dpi=dpi).save(target)
+                page = doc[number - 1]
+                # a page may declare any size (200 x 200 inches is valid): the image stays under MAX_PREVIEW_PIXELS
+                fits = int(72 * (MAX_PREVIEW_PIXELS / max(page.rect.width * page.rect.height, 1.0)) ** 0.5)
+                page.get_pixmap(dpi=max(1, min(dpi, fits))).save(target)
                 written.append(target)
         return written

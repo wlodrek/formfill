@@ -118,6 +118,8 @@
  "msg.srv.not_pdf": "this is not a PDF file",
  "msg.srv.damaged_pdf": "this PDF is damaged and cannot be opened: download it again from its source",
  "msg.srv.encrypted_pdf": "this PDF is protected with a password: save or print it as a new PDF without the password and try again",
+ "msg.srv.too_many_pages": "this PDF has {pages} pages, FormFill takes forms of up to {max}: save the pages of the form as a separate PDF and try again",
+ "msg.srv.oversized_pdf": "this PDF unpacks to far more data than any form holds: it may be damaged or made to overload programs. Use a copy from the form's official source",
  "msg.srv.too_large": "the file is larger than {mb} MB",
  "msg.srv.bad_json": "malformed request",
  "msg.srv.media_type": "application/json expected",

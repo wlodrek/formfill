@@ -31,6 +31,16 @@ def _load_json(path: Path) -> object:
         raise FormFillError(f"{path} is not valid JSON: {exc}") from None
 
 
+def _form_pdf(path: Path) -> Path:
+    """A PDF to read as a form: it exists, opens, and is a form's size - not a flate bomb (formfill.pdfcheck)."""
+    from formfill.pdfcheck import check_pdf
+
+    if not path.is_file():
+        raise FormFillError(f"PDF not found: {path}")
+    check_pdf(path)
+    return path
+
+
 def _pages(spec: str | None) -> list[int] | None:
     return [int(p) for p in spec.split(",")] if spec else None
 
@@ -81,10 +91,8 @@ def cmd_auto(args: argparse.Namespace) -> int:
     from formfill.auto import auto_fill
     from formfill.binder import get_binder
 
-    if not args.pdf.is_file():
-        raise FormFillError(f"PDF not found: {args.pdf}")
     binder = get_binder(args.binder)
-    result = auto_fill(args.pdf, _read_text(args), args.output, binder, refresh=args.refresh,
+    result = auto_fill(_form_pdf(args.pdf), _read_text(args), args.output, binder, refresh=args.refresh,
                        progress=lambda msg: print(f"... {msg}", file=sys.stderr))
     sources = {"curated": "curated template", "cache": "cached manifest", "new": "new form, manifest cached"}
     print(f"OK  {result.prepared.title[:70]}")
@@ -109,9 +117,7 @@ def cmd_auto(args: argparse.Namespace) -> int:
 def cmd_harvest(args: argparse.Namespace) -> int:
     from formfill.harvest import harvest
 
-    if not args.pdf.is_file():
-        raise FormFillError(f"PDF not found: {args.pdf}")
-    result = harvest(args.pdf)
+    result = harvest(_form_pdf(args.pdf))
     for it in result.items:
         print(f"p{it.page} {it.kind:9s} {(it.label or '(no label)')[:50]:50s} {it.value}")
     profile = result.profile()
@@ -126,7 +132,7 @@ def cmd_harvest(args: argparse.Namespace) -> int:
 def cmd_detect(args: argparse.Namespace) -> int:
     from formfill.geometry import build_transcript, detect_layout
 
-    layout = detect_layout(args.pdf)
+    layout = detect_layout(_form_pdf(args.pdf))
     if args.json:
         args.json.write_text(layout.model_dump_json(indent=2), encoding="utf-8")
     if args.transcript:

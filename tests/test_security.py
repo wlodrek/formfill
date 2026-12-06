@@ -3,6 +3,8 @@
 - text from a PDF or a profile is data: the page never turns it into markup and runs under a strict CSP;
 - the local server answers only its own page (Host, Origin, JSON), reads only its own files and bounded bodies;
 - a damaged, locked or booby-trapped PDF gets a plain answer, quickly, without the folders of the computer;
+- a PDF that explodes in memory (flate / LZW bomb, giant image or page, a thousand pages) is measured and refused
+  before anything unpacks it;
 - a manifest cannot point FormFill at other files of the computer.
 (The browser side of the same promises, under the production CSP, is web/tests/e2e.mjs.)
 """
@@ -15,6 +17,7 @@ import json
 import re
 import threading
 import time
+import zlib
 from importlib import resources
 from pathlib import Path
 
@@ -23,11 +26,14 @@ import pytest
 
 from formfill.auto import TemplateRegistry
 from formfill.binder import HeuristicBinder
-from formfill.errors import ManifestError
+from formfill.errors import FormFillError, ManifestError
 from formfill.geometry.detector import detect_layout
 from formfill.geometry.encoding import CMAP_BUDGET, _parse_cmap
 from formfill.harvest import harvest
+from formfill import cli, pdfcheck
 from formfill.manifest.compiler import load_template
+from formfill.pdfcheck import MAX_PAGES, MAX_STREAM, check_pdf, unpacked_size
+from formfill.render.pymupdf_backend import MAX_PREVIEW_PIXELS, PyMuPDFBackend
 from formfill.ui.bridge import Bridge
 from formfill.ui.server import MAX_UPLOAD, App, _filename, download_name, hide_paths, make_server
 from tests.conftest import FONT
@@ -307,6 +313,170 @@ def test_a_tounicode_map_is_read_within_bounds():
     assert arr == {0x10: "A", 0x11: "B"}, "an array never writes past the range it belongs to"
     real = _parse_cmap(b"beginbfchar <0003> <0020> <0024> <0041> endbfchar beginbfrange <0025> <0027> <0042> endbfrange")
     assert real == {3: " ", 0x24: "A", 0x25: "B", 0x26: "C", 0x27: "D"}
+
+
+# --------------------------------------------------------------------------- PDFs that explode in memory
+
+
+def _with_content(raw: bytes, filters: str, pages: int = 1) -> bytes:
+    """A form whose first page's content stream is ``raw``, declared as packed with ``filters``."""
+    doc = pymupdf.open()
+    for _ in range(pages):
+        doc.new_page().insert_text((60, 100), "Nazwisko:", fontsize=11)
+    xref = doc[0].get_contents()[0]
+    doc.update_stream(xref, raw, compress=False)
+    doc.xref_set_key(xref, "Filter", filters)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+def _lzw_codes(codes: list[int]) -> bytes:
+    """Pack LZW codes the way a PDF writer does (EarlyChange 1, the width grows as the reader's table does)."""
+    width, size, bits, n, out = 9, 258, 0, 0, bytearray()
+    for i, code in enumerate(codes):
+        bits, n = (bits << width) | code, n + width
+        while n >= 8:
+            n -= 8
+            out.append((bits >> n) & 255)
+            bits &= (1 << n) - 1
+        size += i >= 1 and size < 4096
+        width += size + 1 >= 1 << width and width < 12
+    return bytes(out + (bytes([(bits << (8 - n)) & 255]) if n else b""))
+
+
+_FLATE = zlib.compress(b" " * (300 << 20), 9)  # ~300 KB on disk, 300 MB unpacked
+_LZW = _lzw_codes([0, *range(258, 4096), *[4095] * 30_000])  # ~60 KB of codes, ~115 MB of zero bytes
+
+
+def _ref_filter() -> bytes:
+    doc = pymupdf.open(stream=_with_content(_FLATE, "/FlateDecode"), filetype="pdf")
+    name = doc.get_new_xref()
+    doc.update_object(name, "/FlateDecode")
+    doc.xref_set_key(doc[0].get_contents()[0], "Filter", f"[{name} 0 R]")
+    return doc.tobytes()
+
+
+def _giant_image() -> bytes:
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_image(pymupdf.Rect(50, 50, 150, 150), stream=_png())
+    image = page.get_images()[0][0]
+    doc.xref_set_key(image, "Width", "100000")
+    doc.xref_set_key(image, "Height", "100000")
+    return doc.tobytes()
+
+
+def _png() -> bytes:
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 4, 4), False)
+    pix.clear_with(200)
+    return pix.tobytes("png")
+
+
+def _many_streams() -> bytes:
+    """Every stream under the per-stream limit, all of them together far over the total."""
+    doc = pymupdf.open(stream=_with_content(b"q Q", "[]"), filetype="pdf")
+    packed = zlib.compress(b" " * (MAX_STREAM - 1024), 9)
+    for _ in range(6):
+        xref = doc.get_new_xref()
+        doc.update_object(xref, "<<>>")
+        doc.update_stream(xref, packed, compress=False)
+        doc.xref_set_key(xref, "Filter", "/FlateDecode")
+    return doc.tobytes()
+
+
+BOMBS = {
+    "flate": lambda: _with_content(_FLATE, "/FlateDecode"),
+    "flate, short name": lambda: _with_content(_FLATE, "/Fl"),
+    "flate twice": lambda: _with_content(zlib.compress(_FLATE, 9), "[/FlateDecode /FlateDecode]"),
+    "ascii85 then flate": lambda: _with_content(base64.a85encode(_FLATE) + b"~>", "[/ASCII85Decode /FlateDecode]"),
+    "filter behind a reference": _ref_filter,
+    "lzw": lambda: _with_content(_LZW, "/LZWDecode"),
+    "run length": lambda: _with_content(b"\x81\x00" * 600_000, "/RunLengthDecode"),  # 1.2 MB -> 76 MB
+    "giant image": _giant_image,
+    "many streams": _many_streams,
+}
+
+
+@pytest.mark.parametrize("name", list(BOMBS))
+def test_a_pdf_that_explodes_in_memory_is_refused_quickly(name):
+    pdf = BOMBS[name]()
+    assert len(pdf) < 2 << 20  # small on disk...
+    start = time.perf_counter()
+    with pytest.raises(FormFillError) as err:
+        check_pdf(pdf)  # ...measured in 64 KB pieces, never unpacked whole
+    assert err.value.args[0].code == "srv.oversized_pdf"
+    assert time.perf_counter() - start < 10
+
+
+@pytest.mark.parametrize("endpoint", ["/api/fill", "/api/harvest"])
+def test_the_server_refuses_a_bomb_before_working_on_it(server, endpoint):
+    status, _, data = raw(server, "POST", endpoint, payload(BOMBS["flate"]()))
+    assert status == 422 and json.loads(data)["code"] == "srv.oversized_pdf"
+
+
+def test_the_browser_build_refuses_a_bomb_and_a_book(tmp_path):
+    bridge = Bridge(tmp_path / "jobs", registry=TemplateRegistry(templates_dir=tmp_path / "t"))
+    for pdf, code in ((BOMBS["lzw"](), "srv.oversized_pdf"),
+                      (_with_content(b"q Q", "[]", pages=MAX_PAGES + 1), "srv.too_many_pages")):
+        reply = json.loads(bridge.call("api/harvest", payload(pdf).decode()))
+        assert (reply["ok"], reply["status"], reply["code"]) == (False, 422, code)
+    assert reply["params"] == {"pages": MAX_PAGES + 1, "max": MAX_PAGES}
+
+
+@pytest.mark.parametrize("command", ["harvest", "detect", "auto"])
+def test_the_cli_refuses_a_bomb(tmp_path, capsys, command):
+    bomb = tmp_path / "bomb.pdf"
+    bomb.write_bytes(BOMBS["flate twice"]())
+    extra = {"harvest": ["--output", str(tmp_path / "p.json")], "detect": [],
+             "auto": ["--text", "Nazwisko: Kowalski", "--output", str(tmp_path / "o.pdf"), "--binder", "heuristic"]}
+    assert cli.main([command, str(bomb), *extra[command]]) == 1
+    assert "unpacks to far more data" in capsys.readouterr().err
+    assert not (tmp_path / "p.json").exists() and not (tmp_path / "o.pdf").exists()
+
+
+def test_real_forms_pass_and_are_measured_exactly(tmp_path):
+    form = make_generic_form(tmp_path / "f.pdf").read_bytes()
+    invitation = (Path(__file__).resolve().parents[1] / "templates" / "pl.wojewoda.zaproszenie" / "template.pdf")
+    start = time.perf_counter()
+    check_pdf(form)
+    check_pdf(invitation)  # a path works too (the CLI)
+    check_pdf(_with_content(b"q Q", "[]", pages=MAX_PAGES))
+    assert time.perf_counter() - start < 5
+    text = b"BT /F1 11 Tf 60 700 Td (Nazwisko:) Tj ET\n" * 1000
+    assert unpacked_size(zlib.compress(text), ["FlateDecode"], MAX_STREAM) == len(text)
+    assert unpacked_size(base64.a85encode(zlib.compress(text)) + b"~>", ["ASCII85Decode", "FlateDecode"],
+                         MAX_STREAM) == len(text)
+    assert unpacked_size(text.hex().encode() + b">", ["ASCIIHexDecode"], MAX_STREAM) == len(text)
+    assert unpacked_size(bytes.fromhex("800B6050220C0C8501"), ["LZWDecode"], MAX_STREAM) == len(b"-----A---B")
+    assert unpacked_size(b"\x02abc\xfdz\x80", ["RunLengthDecode"], MAX_STREAM) == len(b"abczzzz")
+    assert unpacked_size(b"\xffJPEG", ["DCTDecode"], MAX_STREAM) == 5  # an image codec is not unpacked here
+
+
+def test_damaged_packed_data_counts_what_readers_get(tmp_path):
+    good = zlib.compress(b"x" * 10_000)
+    assert unpacked_size(good[: len(good) // 2], ["FlateDecode"], MAX_STREAM) <= 10_000
+    assert unpacked_size(b"not zlib at all", ["FlateDecode"], MAX_STREAM) == 0
+    assert unpacked_size(b"\xff" * 64, ["LZWDecode"], MAX_STREAM) <= 64
+    check_pdf(_with_content(b"garbage", "/FlateDecode"))  # MuPDF shows nothing for it; not a bomb
+
+
+def test_the_slow_old_filters_have_a_small_allowance(monkeypatch):
+    monkeypatch.setattr(pdfcheck, "MAX_SLOW_INPUT", 100_000)
+    plain = _lzw_codes(list(range(256)) * 600)  # ~200 KB of codes, no expansion at all: just slow to read
+    start = time.perf_counter()
+    with pytest.raises(FormFillError):
+        check_pdf(_with_content(plain, "/LZWDecode"))
+    assert time.perf_counter() - start < 2
+
+
+def test_a_giant_page_is_previewed_at_a_bounded_size(tmp_path):
+    doc = pymupdf.open()
+    doc.new_page(width=14400, height=14400).insert_text((100, 100), "Nazwisko:", fontsize=40)  # 200 x 200 inches
+    doc.save(tmp_path / "big.pdf")
+    (png,) = PyMuPDFBackend().rasterize(tmp_path / "big.pdf", tmp_path / "out", dpi=110)
+    pix = pymupdf.Pixmap(str(png))
+    assert pix.width * pix.height <= MAX_PREVIEW_PIXELS and pix.width > 1000
 
 
 # --------------------------------------------------------------------------- manifests cannot reach other files

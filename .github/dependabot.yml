@@ -1,0 +1,16 @@
+# Weekly pull requests for the GitHub Actions the workflows use (actions/checkout, setup-python, cache, ...).
+# Only Actions: the Python packages are audited by the CI "audit" job, and the browser engine's versions are pinned
+# by web/engine.lock.json (Pyodide) - updating them changes engine/vendor/<hash>/ and is a planned step of its own.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions:  # one PR for all of them, not one per action
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+    open-pull-requests-limit: 5

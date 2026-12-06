@@ -118,6 +118,8 @@
  "msg.srv.not_pdf": "das ist keine PDF-Datei",
  "msg.srv.damaged_pdf": "diese PDF-Datei ist beschädigt und lässt sich nicht öffnen: laden Sie sie erneut von der Quelle herunter",
  "msg.srv.encrypted_pdf": "diese PDF-Datei ist mit einem Passwort geschützt: speichern oder drucken Sie sie als neue PDF ohne Passwort und versuchen Sie es erneut",
+ "msg.srv.too_many_pages": "diese PDF-Datei hat {pages} Seiten, FormFill nimmt Formulare mit bis zu {max} Seiten: speichern Sie die Seiten des Formulars als eigene PDF und versuchen Sie es erneut",
+ "msg.srv.oversized_pdf": "diese PDF-Datei entpackt sich zu weit mehr Daten, als ein Formular enthält: sie ist vielleicht beschädigt oder gebaut, um Programme zu überlasten. Verwenden Sie eine Kopie aus der offiziellen Quelle des Formulars",
  "msg.srv.too_large": "Datei größer als {mb} MB",
  "msg.srv.bad_json": "fehlerhafte Anfrage",
  "msg.srv.media_type": "application/json erwartet",

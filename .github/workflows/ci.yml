@@ -5,10 +5,14 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  schedule:
+    - cron: "17 5 * * 1"  # Mondays: new advisories for unchanged dependencies (only the audit job runs)
+  workflow_dispatch:
 
 jobs:
   test:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    if: github.event_name != 'schedule'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -37,6 +41,7 @@ jobs:
 
   web:
     name: Browser build (Pyodide) + e2e in Chrome
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,8 +86,36 @@ jobs:
           path: web/dist
           retention-days: 14
 
+  audit:
+    # Its own job, no caches: it reads pyproject.toml and the Pyodide lock file (~100 KB), never web/.cache.
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: python -m pip install --upgrade pip "pip-audit==2.10.1"
+
+      - name: Audit FormFill's dependencies (what pip install formfill resolves today)
+        run: pip-audit . --progress-spinner off
+
+      - name: Audit the browser engine's packages (the exact versions formfill.help runs, from Pyodide's lock)
+        # GHSA-768j-98cg-p3fv (CVE-2025-66034, fonttools < 4.60.2) is in fontTools.varLib.main(), the CLI that
+        # builds variable fonts from .designspace files. FormFill only reads fonts (ttLib, pens, agl) and never
+        # runs it. Drop this ignore when web/engine.lock.json moves to a Pyodide with fonttools >= 4.60.2.
+        run: |
+          python web/build.py --requirements engine-requirements.txt
+          pip-audit -r engine-requirements.txt --no-deps --disable-pip --progress-spinner off \
+            --ignore-vuln GHSA-768j-98cg-p3fv
+
   secrets:
     name: Secret Scan (gitleaks)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

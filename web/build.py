@@ -2,6 +2,7 @@
 
     python web/build.py                 -> web/dist/ (upload as is to any static host)
     python web/build.py --update-pins   re-pin web/engine.lock.json after changing the Pyodide version there
+    python web/build.py --requirements engine.txt   only list the engine's packages as name==version (pip-audit)
 
 Nothing here runs on the server: the host only serves files. Layout of web/dist:
 
@@ -87,16 +88,9 @@ def fetch_engine(pins: dict, cache: Path, update: bool) -> tuple[Path, list[str]
         elif sha256(path) != pins["files"].get(name):
             sys.exit(f"{name}: sha256 differs from web/engine.lock.json (corrupt download or a changed release)")
     lock = json.loads((folder / "pyodide-lock.json").read_text(encoding="utf-8"))
-    norm = lambda n: n.lower().replace("_", "-")  # noqa: E731
-    todo, seen, wheels = [norm(n) for n in pins["packages"]], set(), []
-    while todo:
-        name = todo.pop()
-        if name in seen:
-            continue
-        seen.add(name)
-        pkg = lock["packages"][name]
+    wheels = []
+    for pkg in engine_packages(lock, pins["packages"]):
         wheels.append(pkg["file_name"])
-        todo += [norm(d) for d in pkg["depends"]]
         path = folder / pkg["file_name"]
         if not path.is_file():
             print(f"  download {pkg['file_name']}")
@@ -104,6 +98,32 @@ def fetch_engine(pins: dict, cache: Path, update: bool) -> tuple[Path, list[str]
         if sha256(path) != pkg["sha256"]:
             sys.exit(f"{pkg['file_name']}: sha256 differs from pyodide-lock.json")
     return folder, sorted(wheels)
+
+
+def engine_packages(lock: dict, packages: list[str]) -> list[dict]:
+    """The pinned packages and everything they depend on, as entries of Pyodide's lock file."""
+    norm = lambda n: n.lower().replace("_", "-")  # noqa: E731
+    todo, seen, found = [norm(n) for n in packages], set(), []
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        found.append(lock["packages"][name])
+        todo += [norm(d) for d in found[-1]["depends"]]
+    return found
+
+
+def engine_requirements(pins: dict, cache: Path) -> list[str]:
+    """``name==version`` of every package the browser engine loads, for pip-audit: these versions come from
+    Pyodide's (verified) lock file, not from pyproject.toml, so they are audited on their own. Needs only that file."""
+    path = cache / f"pyodide-{pins['pyodide']}" / "pyodide-lock.json"
+    if not path.is_file():
+        download(pins["cdn"] + path.name, path)
+    if sha256(path) != pins["files"][path.name]:
+        sys.exit(f"{path.name}: sha256 differs from web/engine.lock.json")
+    lock = json.loads(path.read_text(encoding="utf-8"))
+    return sorted(f"{pkg['name']}=={pkg['version']}" for pkg in engine_packages(lock, pins["packages"]))
 
 
 # In the browser the page, scripts and translations come from web/dist, not from the wheel; the README is only the
@@ -254,9 +274,13 @@ def main() -> None:
     ap.add_argument("--cache", type=Path, default=WEB / ".cache")
     ap.add_argument("--update-pins", action="store_true")
     ap.add_argument("--no-compress", action="store_true")
+    ap.add_argument("--requirements", type=Path, help="write the engine's packages (name==version) here and stop")
     args = ap.parse_args()
 
     pins = json.loads(PINS.read_text(encoding="utf-8"))
+    if args.requirements:
+        args.requirements.write_text("\n".join(engine_requirements(pins, args.cache)) + "\n", encoding="utf-8")
+        return
     print(f"Pyodide {pins['pyodide']}:")
     folder, wheels = fetch_engine(pins, args.cache, args.update_pins)
     if args.update_pins:

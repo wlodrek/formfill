@@ -45,6 +45,7 @@ from formfill.errors import FormFillError
 from formfill.harvest import HarvestResult, harvest
 from formfill.lexicon import LANGS
 from formfill.messages import Msg, as_json
+from formfill.pdfcheck import check_pdf
 from formfill.render.base import get_backend
 
 MAX_UPLOAD = 40 * 1024 * 1024
@@ -191,23 +192,8 @@ def _decode_pdf(data: Any) -> bytes:
         raise FormFillError(Msg("srv.not_pdf", "this is not a PDF file"))
     if len(pdf) > MAX_UPLOAD:  # the same limit in the browser build, where no HTTP layer counts the bytes
         raise FormFillError(Msg("srv.too_large", f"file larger than {MAX_UPLOAD >> 20} MB", mb=MAX_UPLOAD >> 20))
-    _check_opens(pdf)
+    check_pdf(pdf)  # opens, not locked, a form's size, no flate bomb
     return pdf
-
-
-def _check_opens(pdf: bytes) -> None:
-    """A damaged or password-protected PDF gets a plain answer instead of the PDF library's error."""
-    import pymupdf
-
-    try:
-        with pymupdf.open(stream=pdf, filetype="pdf") as doc:
-            locked, pages = doc.needs_pass, doc.page_count
-    except (RuntimeError, ValueError):  # pymupdf.FileDataError is a RuntimeError
-        locked, pages = False, 0
-    if locked:
-        raise FormFillError(Msg("srv.encrypted_pdf", "this PDF is protected with a password"))
-    if pages == 0:
-        raise FormFillError(Msg("srv.damaged_pdf", "this PDF is damaged and cannot be opened"))
 
 
 def _result_json(job: Job, pdf_path: Path, fields: list[dict[str, Any]], pages: list[int], *, source: str,
